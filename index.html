@@ -1424,7 +1424,7 @@
       $('genderBadge').textContent = current.gender === 'F' ? '♀ Starlight Girl Runner' : '♂ Starlight Runner';
 
       $('dashKm').textContent = current.km.toFixed(2);
-      $('dashRemaining
+      $('dashRemaining').textContent = Math.max(0, 5 - current.km).toFixed(2);
       $('dashPercent').textContent = pct + '%';
       $('dashBar').style.width = pct + '%';
       $('dashStatus').textContent = isFinished ? 'HARAPAN TERWUJUD ✨' : 'MENYUSURI BINTANG';
