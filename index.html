@@ -1,0 +1,2045 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#131026" />
+  <title>STARLIGHT WISH — Make a Wish 2027 · 5K Virtual Run</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #0e0c1d;
+      --bg-plum: #24193d;
+      --bg-rose: #3b2144;
+      --gold: #f5d69b;
+      --rose-gold: #f4b8ce;
+      --lilac: #d3c2fb;
+      --cream: #fff9fd;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--cream);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background:
+        radial-gradient(ellipse at 15% 10%, rgba(124, 82, 165, 0.36) 0%, transparent 42%),
+        radial-gradient(ellipse at 85% 18%, rgba(219, 134, 174, 0.28) 0%, transparent 40%),
+        radial-gradient(ellipse at 50% 90%, rgba(245, 214, 155, 0.14) 0%, transparent 48%),
+        linear-gradient(155deg, #0d0b1a 0%, #1b1533 48%, #281b3d 100%);
+      overflow-x: hidden;
+    }
+
+    .serif {
+      font-family: 'Cormorant Garamond', serif;
+    }
+
+    /* Canvas Stardust Background */
+    #stardustCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Floating Sparkle Orbs */
+    .orb {
+      position: fixed;
+      border-radius: 9999px;
+      filter: blur(70px);
+      pointer-events: none;
+      z-index: 0;
+      animation: floatOrb 12s ease-in-out infinite alternate;
+    }
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(25px, -30px) scale(1.12); }
+    }
+
+    /* Glassmorphism Starlight Cards */
+    .glass {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.09), rgba(244, 184, 206, 0.05));
+      border: 1px solid rgba(245, 214, 155, 0.22);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: 0 20px 60px rgba(7, 5, 18, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+
+    .wish-card {
+      background: linear-gradient(135deg, rgba(244, 184, 206, 0.16), rgba(211, 194, 251, 0.12) 55%, rgba(245, 214, 155, 0.14));
+      border: 1px solid rgba(245, 214, 155, 0.35);
+      backdrop-filter: blur(22px);
+      box-shadow: 0 22px 65px rgba(15, 10, 32, 0.6), inset 0 1px 0 rgba(255, 245, 252, 0.25);
+    }
+
+    .gold-text {
+      background: linear-gradient(120deg, #fff5dc 0%, #f5d69b 45%, #f4b8ce 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Buttons */
+    .btn {
+      border: 0;
+      border-radius: 16px;
+      padding: 13px 20px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn:disabled { opacity: 0.55; cursor: wait; }
+    .btn-wish {
+      color: #231433;
+      background: linear-gradient(115deg, #fbe4b8 0%, #f5c0d6 52%, #d8c7ff 100%);
+      box-shadow: 0 10px 30px rgba(244, 184, 206, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    }
+    .btn-wish:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 36px rgba(245, 214, 155, 0.45);
+    }
+    .btn-ghost {
+      color: #fff6fc;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(245, 214, 155, 0.28);
+    }
+    .btn-ghost:hover:not(:disabled) {
+      background: rgba(244, 184, 206, 0.16);
+      border-color: rgba(245, 214, 155, 0.5);
+    }
+
+    /* Inputs */
+    .field {
+      width: 100%;
+      background: rgba(14, 11, 29, 0.65);
+      border: 1px solid rgba(244, 184, 206, 0.28);
+      border-radius: 14px;
+      padding: 12px 15px;
+      color: #fff;
+      outline: none;
+      transition: all 0.2s;
+    }
+    .field:focus {
+      border-color: #f5d69b;
+      box-shadow: 0 0 0 3px rgba(245, 214, 155, 0.2);
+    }
+    .field::placeholder { color: #b8a8cc; }
+
+    .muted { color: #d8c8e6; }
+
+    .pill {
+      border: 1px solid rgba(245, 214, 155, 0.45);
+      background: linear-gradient(120deg, rgba(245, 214, 155, 0.16), rgba(244, 184, 206, 0.18));
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #fbe6be;
+    }
+
+    .navbtn {
+      padding: 10px 15px;
+      border-radius: 13px;
+      color: #e8daf5;
+      font-weight: 600;
+      font-size: 13px;
+      transition: all 0.2s;
+    }
+    .navbtn:hover { background: rgba(255, 255, 255, 0.08); }
+    .navbtn.active {
+      background: linear-gradient(115deg, #fbe4b8, #f4c1d7);
+      color: #281738;
+      font-weight: 800;
+      box-shadow: 0 6px 20px rgba(244, 184, 206, 0.3);
+    }
+
+    /* Progress Bar with Shimmer */
+    .progress-track {
+      height: 14px;
+      background: rgba(12, 9, 25, 0.72);
+      border: 1px solid rgba(245, 214, 155, 0.22);
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #f4b8ce 0%, #d3c2fb 50%, #f5d69b 100%);
+      transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      position: relative;
+      overflow: hidden;
+    }
+    .progress-fill::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+      animation: shimmer 2.2s infinite;
+    }
+    @keyframes shimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+
+    /* Twinkle Star Icon */
+    .twinkle {
+      animation: twinklePulse 2.6s ease-in-out infinite;
+    }
+    @keyframes twinklePulse {
+      0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.95; }
+      50% { transform: scale(1.15) rotate(8deg); opacity: 1; }
+    }
+
+    /* Medal Spin Glow */
+    .medal-glow {
+      box-shadow: 0 0 40px rgba(245, 214, 155, 0.38), inset 0 0 20px rgba(244, 184, 206, 0.3);
+      animation: medalFloat 3.5s ease-in-out infinite alternate;
+    }
+    @keyframes medalFloat {
+      0% { transform: translateY(0px); }
+      100% { transform: translateY(-6px); }
+    }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 120;
+      max-width: min(92vw, 420px);
+      padding: 14px 18px;
+      border-radius: 16px;
+      background: linear-gradient(120deg, #fff6fb, #fbe8c8);
+      color: #29183a;
+      font-weight: 700;
+      font-size: 13px;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(245, 214, 155, 0.6);
+    }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 560px; }
+    th, td {
+      text-align: left;
+      padding: 13px 12px;
+      border-bottom: 1px solid rgba(245, 214, 155, 0.14);
+      font-size: 13px;
+    }
+    th {
+      color: #f5d69b;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 640px) {
+      .mobile-stack { flex-direction: column; align-items: stretch; }
+      .page-pad { padding: 14px !important; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Stardust & Shooting Star Canvas -->
+  <canvas id="stardustCanvas"></canvas>
+
+  <!-- Ambient Nebula Orbs -->
+  <div class="orb w-72 h-72 -top-16 -left-16" style="background: rgba(244, 184, 206, 0.22);"></div>
+  <div class="orb w-80 h-80 bottom-10 -right-20" style="background: rgba(245, 214, 155, 0.16); animation-delay: -4s;"></div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <main class="relative z-10 max-w-6xl mx-auto px-4 py-7 sm:py-10 page-pad">
+    <!-- ==================== LOGIN VIEW ==================== -->
+    <section id="loginView" class="min-h-[84vh] flex items-center justify-center">
+      <div class="glass rounded-[32px] w-full max-w-md p-7 sm:p-9 relative overflow-hidden">
+        <div class="absolute -top-24 -right-24 w-56 h-56 rounded-full blur-3xl pointer-events-none" style="background: rgba(245, 214, 155, 0.25);"></div>
+        <div class="absolute -bottom-24 -left-24 w-56 h-56 rounded-full blur-3xl pointer-events-none" style="background: rgba(244, 184, 206, 0.25);"></div>
+
+        <div class="relative text-center">
+          <div class="mx-auto mb-4 w-20 h-20 rounded-full wish-card flex items-center justify-center text-3xl twinkle">
+            <span class="gold-text">✦</span>
+          </div>
+          <p class="text-[11px] tracking-[0.34em] font-bold text-amber-200/90 uppercase">Make A Wish 2027 · Virtual Run</p>
+          <h1 class="serif text-4xl sm:text-5xl font-bold mt-1.5 tracking-wide">
+            <span class="gold-text">STARLIGHT</span> <span class="italic font-semibold text-pink-200">Wish</span>
+          </h1>
+          <p class="muted text-sm mt-2.5 leading-relaxed">
+            Rasakan keajaiban langit malam. Satu langkah kecilmu hari ini adalah harapan yang bersinar.
+          </p>
+        </div>
+
+        <form id="loginForm" class="relative space-y-4 mt-7">
+          <div>
+            <label class="text-xs font-bold tracking-wider uppercase text-pink-100 block mb-2" for="loginId">User ID Pelari</label>
+            <input class="field" id="loginId" autocomplete="username" placeholder="Contoh: SW-001" required />
+          </div>
+          <div>
+            <label class="text-xs font-bold tracking-wider uppercase text-pink-100 block mb-2" for="loginPassword">Kata Sandi Bintang</label>
+            <input class="field" id="loginPassword" type="password" autocomplete="current-password" placeholder="Masukkan kata sandi" required />
+          </div>
+          <p id="loginError" class="hidden text-xs text-rose-200 bg-rose-950/60 border border-rose-400/30 rounded-xl p-3"></p>
+          <button class="btn btn-wish w-full text-sm tracking-wide" id="loginBtn" type="submit">
+            MASUK KE LANGIT HARAPAN <span>✧</span>
+          </button>
+        </form>
+
+        <div class="border-t border-white/15 mt-6 pt-4 text-center flex items-center justify-between text-xs">
+          <span class="muted text-[11px]">STARLIGHT WISH · 5K</span>
+          <button id="adminToggle" class="font-bold text-pink-200 hover:text-amber-200 transition">GERBANG PENJAGA BINTANG ✦</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ADMIN LOGIN VIEW ==================== -->
+    <section id="adminLoginView" class="hidden min-h-[82vh] items-center justify-center">
+      <div class="glass rounded-[30px] w-full max-w-md p-7 sm:p-8">
+        <button class="text-xs font-bold text-pink-200 hover:text-white mb-5" id="backLogin">← Kembali ke Gerbang Pelari</button>
+        <p class="text-[11px] tracking-[0.28em] text-amber-200 font-bold">STARLIGHT SANCTUARY</p>
+        <h2 class="serif text-3xl font-bold mt-1 gold-text">Gerbang Penjaga Bintang</h2>
+        <p class="muted text-xs mt-1">Kelola daftar pelari &amp; pantau jejak cahaya Starlight Wish 5K.</p>
+        <form id="adminLoginForm" class="space-y-4 mt-6">
+          <input id="adminEmail" class="field" type="email" placeholder="admin@be2virtual.run" required />
+          <input id="adminPassword" class="field" type="password" placeholder="Kata sandi penjaga" required />
+          <p id="adminLoginError" class="hidden text-xs text-rose-200"></p>
+          <button class="btn btn-wish w-full" id="adminLoginBtn">MASUK KE RUANG KENDALI ✦</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== MAIN APP VIEW ==================== -->
+    <section id="appView" class="hidden space-y-6">
+      <!-- Top Header -->
+      <header class="glass rounded-3xl p-5 sm:p-6 flex items-center justify-between gap-4 mobile-stack">
+        <div class="flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl wish-card flex items-center justify-center text-2xl shrink-0">
+            <span class="gold-text">✦</span>
+          </div>
+          <div>
+            <p class="text-[10px] tracking-[0.3em] font-bold text-amber-200">MAKE A WISH 2027 · 5K VIRTUAL RUN</p>
+            <div class="serif text-2xl sm:text-3xl font-bold leading-tight">
+              <span class="gold-text">Starlight</span> <span class="italic text-pink-200">Wish</span>
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center justify-between sm:justify-end gap-3">
+          <div class="text-left sm:text-right">
+            <p id="headerName" class="font-bold text-sm text-white">Runner</p>
+            <p id="headerBib" class="text-xs text-amber-200/90 font-semibold">BIB —</p>
+          </div>
+          <button id="logoutBtn" class="btn btn-ghost text-xs py-2.5 px-4">TINGGALKAN LANGIT</button>
+        </div>
+      </header>
+
+      <!-- Poetic Member Navigation -->
+      <nav id="memberNav" class="glass rounded-2xl p-2 flex flex-wrap gap-1.5">
+        <button class="navbtn active" data-page="dashboard">✦ Langit Harapan</button>
+        <button class="navbtn" data-page="activities">♡ Jejak Langkah</button>
+        <button class="navbtn" data-page="quotes">✨ Bisikan Semesta</button>
+        <button class="navbtn" data-page="leaderboard">☆ Konstelasi Pelari</button>
+        <button class="navbtn" data-page="profile">☾ Kartu Bintangku</button>
+      </nav>
+
+      <!-- ==================== MEMBER PAGES ==================== -->
+      <div id="memberPages">
+        <!-- DASHBOARD -->
+        <section id="page-dashboard" class="space-y-5">
+          <!-- Personalized Greeting Hero -->
+          <div class="wish-card rounded-3xl p-6 sm:p-8 relative overflow-hidden">
+            <div class="absolute -right-12 -top-12 w-48 h-48 rounded-full blur-2xl pointer-events-none" style="background: rgba(245, 214, 155, 0.22);"></div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="pill">✨ SAPAAN CAHAYA MALAM</span>
+              <span id="genderBadge" class="text-xs text-pink-200 font-semibold"></span>
+            </div>
+
+            <!-- Required Greeting: Hai (nama user) sudah lari hari ini? -->
+            <h2 id="personalGreeting" class="serif text-3xl sm:text-4xl lg:text-[42px] font-bold mt-3 leading-tight text-white">
+              Hai Runner, sudah lari hari ini?
+            </h2>
+            <p class="muted mt-2 text-sm max-w-2xl leading-relaxed">
+              Setiap kilometer yang kamu tempuh menerangi satu bintang di langit malam. Mari wujudkan <span class="text-amber-200 font-semibold">5K Wish</span> milikmu!
+            </p>
+
+            <!-- Stats Grid -->
+            <div class="grid sm:grid-cols-3 gap-3.5 mt-7">
+              <div class="glass rounded-2xl p-4">
+                <p class="text-pink-200 text-[11px] font-bold tracking-wider">JEJAK TERTEMPUH</p>
+                <p class="text-3xl font-extrabold mt-1 gold-text">
+                  <span id="dashKm">0.00</span><span class="text-sm ml-1 font-bold">KM</span>
+                </p>
+              </div>
+              <div class="glass rounded-2xl p-4">
+                <p class="text-pink-200 text-[11px] font-bold tracking-wider">JARAK MENUJU HARAPAN</p>
+                <p class="text-3xl font-extrabold mt-1 text-white">
+                  <span id="dashRemaining">5.00</span><span class="text-sm ml-1 text-pink-200">KM</span>
+                </p>
+              </div>
+              <div class="glass rounded-2xl p-4">
+                <p class="text-pink-200 text-[11px] font-bold tracking-wider">CAHAYA TANTANGAN</p>
+                <p id="dashStatus" class="text-lg sm:text-xl font-extrabold mt-2 text-amber-200">MENYUSURI BINTANG</p>
+              </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="mt-7">
+              <div class="flex justify-between text-xs sm:text-sm font-bold mb-2">
+                <span class="tracking-wider text-pink-100">PERJALANAN 5K DI BAWAH BINTANG</span>
+                <span id="dashPercent" class="text-amber-200">0%</span>
+              </div>
+              <div class="progress-track">
+                <div id="dashBar" class="progress-fill" style="width: 0%"></div>
+              </div>
+              <div class="flex justify-between text-[11px] muted mt-2">
+                <span>✧ TITIK AWAL</span>
+                <span>2.5 KM · PERTENGAHAN LANGIT</span>
+                <span>5.0 KM · HARAPAN TERWUJUD ✦</span>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="mt-7 flex flex-wrap gap-3">
+              <button id="openSubmit" class="btn btn-wish w-full sm:w-auto">
+                ＋ UKIR JEJAK LARI ✧
+              </button>
+              <button id="openCongratsPreview" class="btn btn-ghost w-full sm:w-auto hidden">
+                🏆 BUKA UCAPAN SELAMAT FINISHER
+              </button>
+            </div>
+          </div>
+
+          <!-- Milestones & Girl Wish Affirmation -->
+          <div class="grid md:grid-cols-2 gap-5">
+            <div class="glass rounded-3xl p-5 sm:p-6">
+              <p class="text-[11px] tracking-[0.24em] text-amber-200 font-bold">CONSTELLATION MILESTONES</p>
+              <h3 class="serif text-2xl font-bold mt-1">Bintang Pencapaianmu</h3>
+              <div class="grid grid-cols-3 gap-2.5 mt-5" id="milestones"></div>
+            </div>
+
+            <div class="glass rounded-3xl p-5 sm:p-6 flex flex-col justify-between">
+              <div>
+                <p class="text-[11px] tracking-[0.24em] text-pink-200 font-bold">A WISH WRITTEN IN STARS</p>
+                <h3 class="serif text-2xl font-bold mt-1">Kamu Bersinar Dengan Caramu</h3>
+                <p class="muted text-sm mt-3 leading-relaxed">
+                  Tidak perlu menjadi yang tercepat di bawah langit malam. Cukup melangkah dengan penuh cinta, nikmati semilir angin, dan rayakan setiap kilometer menuju medali <span class="text-amber-200 font-semibold">Starlight Wish</span>.
+                </p>
+              </div>
+              <div class="flex items-center justify-between mt-4 pt-3 border-t border-white/10 text-xs text-pink-200">
+                <span>✦ Edisi Jersey: Rose Gold &amp; Navy Starlight</span>
+                <span class="text-lg">♡</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ACTIVITIES -->
+        <section id="page-activities" class="hidden glass rounded-3xl p-5 sm:p-7">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p class="text-[11px] tracking-[0.24em] text-amber-200 font-bold">YOUR STARLIGHT DIARY</p>
+              <h2 class="serif text-3xl font-bold mt-1">Buku Harian Jejak Langkah</h2>
+            </div>
+            <button class="btn btn-wish text-xs" id="openSubmit2">＋ UKIR JEJAK BARU</button>
+          </div>
+          <div id="activityList" class="mt-6 space-y-3"></div>
+        </section>
+
+        <!-- QUOTE OF THE DAY / WISH CARD GENERATOR -->
+        <section id="page-quotes" class="hidden space-y-5">
+          <div class="glass rounded-3xl p-6 sm:p-8">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p class="text-[11px] tracking-[0.26em] text-amber-200 font-bold">COSMIC WHISPERS · QUOTE OF THE DAY</p>
+                <h2 class="serif text-3xl font-bold mt-1">Kartu Harapan &amp; Bisikan Semesta</h2>
+                <p class="muted text-xs mt-1">Temukan 24 kutipan puitis tentang langit, bintang, harapan, dan motivasi larimu — lalu unduh sebagai gambar JPG.</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <span id="quoteCounterBadge" class="pill">1 / 24</span>
+                <button id="generateQuoteBtn" class="btn btn-wish text-xs">
+                  ✨ PANGGIL BISIKAN BARU
+                </button>
+              </div>
+            </div>
+
+            <!-- Interactive Poetic Quote Card -->
+            <div id="quoteCardPreview" class="wish-card rounded-[28px] p-7 sm:p-10 mt-6 text-center relative overflow-hidden">
+              <div class="absolute -top-16 -left-16 w-48 h-48 rounded-full blur-3xl pointer-events-none" style="background: rgba(244, 184, 206, 0.25);"></div>
+              <div class="absolute -bottom-16 -right-16 w-48 h-48 rounded-full blur-3xl pointer-events-none" style="background: rgba(245, 214, 155, 0.22);"></div>
+
+              <div class="inline-flex items-center gap-2 pill mb-4">
+                <span>✦</span>
+                <span id="quoteCategory">STARLIGHT MOTIVATION</span>
+                <span>✦</span>
+              </div>
+
+              <blockquote id="quoteText" class="serif italic text-2xl sm:text-3xl lg:text-4xl font-semibold text-white leading-relaxed max-w-2xl mx-auto">
+                “Bahkan bintang paling kecil pun tetap bersinar di tengah gelapnya semesta. Teruslah melangkah, karena setiap jejakmu sedang merangkai cahaya.”
+              </blockquote>
+
+              <p id="quoteAuthor" class="text-xs sm:text-sm font-bold tracking-widest uppercase text-amber-200 mt-5">
+                — Bisikan Langit Malam · Starlight Wish 2027
+              </p>
+
+              <div class="mt-4 pt-4 border-t border-white/15 flex flex-wrap items-center justify-center gap-3 text-xs text-pink-200">
+                <span>Untuk Pelari: <strong id="quoteRunnerName" class="text-white">Starlight Runner</strong></span>
+                <span>•</span>
+                <span id="quoteDateLabel">Hari Ini di Bawah Bintang</span>
+              </div>
+            </div>
+
+            <div class="mt-5 flex flex-wrap justify-center gap-3">
+              <button id="copyQuoteBtn" class="btn btn-wish text-xs">
+                🖼️ SALIN KARTU UCAPAN (UNDUH JPG)
+              </button>
+              <button id="generateQuoteBtn2" class="btn btn-ghost text-xs">
+                🌌 ACAK KUTIPAN LANGIT LAINNYA
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- LEADERBOARD -->
+        <section id="page-leaderboard" class="hidden glass rounded-3xl p-5 sm:p-7">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p class="text-[11px] tracking-[0.24em] text-amber-200 font-bold">GALAXY OF RUNNERS</p>
+              <h2 class="serif text-3xl font-bold mt-1">Konstelasi Pelari Starlight Wish 5K</h2>
+              <p class="muted text-xs mt-1">Para penenun jejak cahaya bintang.</p>
+            </div>
+            <div class="flex gap-2">
+              <button class="pill cursor-pointer filter-lb bg-amber-200/30" data-filter="ALL">Semua</button>
+              <button class="pill cursor-pointer filter-lb" data-filter="F">Cewek</button>
+              <button class="pill cursor-pointer filter-lb" data-filter="M">Cowok</button>
+            </div>
+          </div>
+          <div class="table-wrap mt-5">
+            <table>
+              <thead>
+                <tr>
+                  <th>Peringkat</th>
+                  <th>Nama Pelari</th>
+                  <th>Jejak 5K</th>
+                  <th>Cahaya</th>
+                </tr>
+              </thead>
+              <tbody id="leaderboardBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- PROFILE -->
+        <section id="page-profile" class="hidden glass rounded-3xl p-5 sm:p-7">
+          <p class="text-[11px] tracking-[0.24em] text-amber-200 font-bold">YOUR STARLIGHT PASS</p>
+          <h2 class="serif text-3xl font-bold mt-1">Kartu Bintang Pelari</h2>
+          <div class="mt-6 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="wish-card rounded-2xl p-4">
+              <p class="text-pink-200 text-[11px] font-bold">NAMA PELARI</p>
+              <p id="profileName" class="font-bold text-lg mt-1">—</p>
+            </div>
+            <div class="wish-card rounded-2xl p-4">
+              <p class="text-pink-200 text-[11px] font-bold">NOMOR BIB (TETAP)</p>
+              <p id="profileBib" class="font-bold text-lg mt-1 text-amber-200">—</p>
+            </div>
+            <div class="wish-card rounded-2xl p-4">
+              <p class="text-pink-200 text-[11px] font-bold">USER ID (TETAP)</p>
+              <p id="profileId" class="font-bold text-lg mt-1">—</p>
+            </div>
+            <div class="wish-card rounded-2xl p-4">
+              <p class="text-pink-200 text-[11px] font-bold">JERSEY WISH</p>
+              <p id="profileJersey" class="font-bold text-sm mt-1.5 text-pink-100">Rose Gold Champagne</p>
+            </div>
+          </div>
+
+          <div class="mt-8 grid md:grid-cols-2 gap-6">
+            <form id="nameForm" class="glass rounded-2xl p-5 space-y-3">
+              <h3 class="font-bold text-amber-200">Perbarui Nama Pelari</h3>
+              <p class="muted text-xs">Nomor BIB dan User ID bersifat tetap dan tidak dapat diubah.</p>
+              <input class="field" id="editProfileName" type="text" minlength="2" maxlength="60" placeholder="Masukkan nama lengkap baru" required />
+              <button class="btn btn-wish text-xs" id="changeNameBtn" type="submit">SIMPAN NAMA BARU ✦</button>
+            </form>
+
+            <form id="passwordForm" class="glass rounded-2xl p-5 space-y-3">
+              <h3 class="font-bold text-amber-200">Perbarui Kata Sandi Bintang</h3>
+              <p class="muted text-xs">Gunakan minimal 6 karakter untuk menjaga keamanan akunmu.</p>
+              <input class="field" id="newPassword" type="password" minlength="6" placeholder="Kata sandi baru (min. 6 karakter)" required />
+              <input class="field" id="confirmPassword" type="password" minlength="6" placeholder="Ulangi kata sandi baru" required />
+              <button class="btn btn-ghost text-xs" id="changePasswordBtn" type="submit">SIMPAN KATA SANDI BARU ✧</button>
+            </form>
+          </div>
+        </section>
+      </div>
+
+      <!-- ==================== ADMIN PANEL ==================== -->
+      <section id="adminPanel" class="hidden space-y-5">
+        <div class="wish-card rounded-3xl p-6 flex flex-wrap justify-between items-center gap-3">
+          <div>
+            <p class="text-[11px] tracking-[0.26em] text-amber-200 font-bold">ST★RLIGHT SANCTUARY</p>
+            <h2 class="serif text-3xl font-bold">Ruang Kendali Penjaga Bintang</h2>
+            <p class="muted text-xs mt-1">Kelola daftar pelari STARLIGHT WISH (33 pelari cowok &amp; cewek terdaftar).</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="seedDummyBtn" class="btn btn-wish text-xs">✨ PULIHKAN 33 PELARI</button>
+            <span class="pill">PENJAGA BINTANG</span>
+          </div>
+        </div>
+
+        <div class="glass rounded-3xl p-5 sm:p-7">
+          <h3 class="serif text-2xl font-bold">Daftarkan / Ubah Data Pelari</h3>
+          <form id="runnerForm" class="grid sm:grid-cols-2 lg:grid-cols-5 gap-3 mt-5">
+            <input id="runnerName" class="field" placeholder="Nama lengkap" required />
+            <input id="runnerId" class="field" placeholder="User ID (SW-034)" required />
+            <input id="runnerBib" class="field" placeholder="Nomor BIB" required />
+            <select id="runnerGender" class="field">
+              <option value="F">Cewek (♀)</option>
+              <option value="M">Cowok (♂)</option>
+            </select>
+            <input id="runnerPassword" class="field" type="password" placeholder="Kata sandi awal (min. 6)" />
+            <input id="runnerEditId" type="hidden" />
+            <div class="sm:col-span-2 lg:col-span-5 flex flex-wrap gap-2">
+              <button class="btn btn-wish text-xs" id="saveRunnerBtn">SIMPAN PELARI ✦</button>
+              <button type="button" class="btn btn-ghost text-xs hidden" id="cancelEditBtn">BATAL UBAH</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="glass rounded-3xl p-5 sm:p-7">
+          <div class="flex flex-wrap justify-between items-center gap-3">
+            <div>
+              <h3 class="serif text-2xl font-bold">Daftar Pelari Starlight Wish</h3>
+              <p class="muted text-xs mt-1" id="adminCount">0 pelari</p>
+            </div>
+            <div class="flex gap-2">
+              <button id="importCsvBtn" class="btn btn-ghost text-xs">IMPORT CSV</button>
+              <input id="csvFile" type="file" accept=".csv,text/csv" class="hidden" />
+              <button id="exportCsvBtn" class="btn btn-ghost text-xs">EXPORT CSV</button>
+            </div>
+          </div>
+          <div class="table-wrap mt-4">
+            <table>
+              <thead>
+                <tr>
+                  <th>Pelari</th>
+                  <th>User ID / BIB</th>
+                  <th>Gender</th>
+                  <th>Jejak</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="adminRunnerBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <!-- ==================== SUBMIT ACTIVITY MODAL ==================== -->
+  <div id="submitModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md p-4 flex items-center justify-center">
+    <div class="glass rounded-3xl p-6 sm:p-7 w-full max-w-md relative">
+      <div class="flex justify-between items-center">
+        <div>
+          <p class="text-[11px] tracking-[0.24em] text-amber-200 font-bold">NEW STARLIGHT STEP</p>
+          <h3 class="serif text-2xl font-bold">Ukir Jejak Larimu</h3>
+        </div>
+        <button id="closeSubmit" type="button" class="text-2xl text-pink-200 hover:text-white leading-none">×</button>
+      </div>
+      <form id="activityForm" class="space-y-4 mt-5">
+        <div>
+          <label class="text-xs font-bold text-pink-100 block mb-2" for="activityDate">Tanggal lari</label>
+          <input id="activityDate" class="field" type="date" required />
+        </div>
+        <div>
+          <label class="text-xs font-bold text-pink-100 block mb-2" for="activityDistance">Jarak tempuh (KM)</label>
+          <input id="activityDistance" class="field" type="number" min="0.01" max="100" step="0.01" placeholder="Contoh: 2.50" required />
+        </div>
+        <div>
+          <label class="text-xs font-bold text-pink-100 block mb-2" for="activityLink">Tautan bukti lari (opsional)</label>
+          <input id="activityLink" class="field" type="text" placeholder="https://strava.com/... atau kosongkan" />
+        </div>
+        <p class="muted text-xs">Saat total jarakmu menyentuh <strong>5.00 KM</strong>, keajaiban Wish Finisher akan terbuka!</p>
+        <button id="activitySaveBtn" type="submit" class="btn btn-wish w-full">SIMPAN JEJAK LARI ✧</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== CONGRATULATIONS FINISHER MODAL ==================== -->
+  <div id="congratsModal" class="hidden fixed inset-0 z-[60] bg-black/80 backdrop-blur-md p-4 flex items-center justify-center overflow-y-auto">
+    <div class="wish-card rounded-[32px] p-6 sm:p-9 w-full max-w-lg text-center relative overflow-hidden my-auto">
+      <div class="absolute -top-20 left-1/2 -translate-x-1/2 w-64 h-64 rounded-full blur-3xl pointer-events-none" style="background: rgba(245, 214, 155, 0.35);"></div>
+
+      <button id="closeCongrats" class="absolute top-4 right-5 text-2xl text-pink-200 hover:text-white">×</button>
+
+      <!-- Custom SVG Starlight Wish Finisher Medal -->
+      <div class="mx-auto w-28 h-28 rounded-full medal-glow flex items-center justify-center mb-4 relative" style="background: radial-gradient(circle at 30% 30%, #2a2252, #120e29); border: 3px solid #f5d69b;">
+        <svg viewBox="0 0 120 120" class="w-24 h-24">
+          <defs>
+            <linearGradient id="starGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fff6d6" />
+              <stop offset="50%" stop-color="#f5d69b" />
+              <stop offset="100%" stop-color="#f4b8ce" />
+            </linearGradient>
+          </defs>
+          <circle cx="60" cy="60" r="52" fill="none" stroke="url(#starGrad)" stroke-width="2" stroke-dasharray="4 3" />
+          <path d="M22 72 Q55 32 92 30" fill="none" stroke="url(#starGrad)" stroke-width="3" stroke-linecap="round" />
+          <polygon points="88,16 91,26 101,29 91,32 88,42 85,32 75,29 85,26" fill="url(#starGrad)" />
+          <polygon points="36,34 38,39 43,41 38,43 36,48 34,43 29,41 34,39" fill="#fff" />
+          <text x="60" y="64" text-anchor="middle" fill="url(#starGrad)" font-family="Cormorant Garamond, serif" font-weight="700" font-size="13">STARLIGHT</text>
+          <text x="60" y="77" text-anchor="middle" fill="#f4b8ce" font-family="Cormorant Garamond, serif" font-weight="700" font-size="12">WISH 5K</text>
+          <text x="60" y="91" text-anchor="middle" fill="#fbe6be" font-family="Plus Jakarta Sans, sans-serif" font-weight="700" font-size="8">2027 FINISHER</text>
+        </svg>
+      </div>
+
+      <span class="pill">✦ WISH GRANTED · 5K FINISHER ✦</span>
+
+      <h2 class="serif text-3xl sm:text-4xl font-bold mt-3 gold-text">
+        Selamat, <span id="congratsName">Starlight Runner</span>!
+      </h2>
+
+      <p class="text-pink-100 text-sm sm:text-base mt-3 leading-relaxed">
+        Kamu telah menaklukkan tantangan <strong class="text-amber-200">STARLIGHT WISH 5K Virtual Run</strong> dengan total jarak <strong id="congratsKm" class="text-amber-200">5.00 KM</strong>!
+      </p>
+
+      <div class="glass rounded-2xl p-4 mt-5 text-xs text-pink-100/90 leading-relaxed">
+        “Bintang paling terang di langit malam adalah dirimu yang tidak pernah menyerah pada langkah kecilmu. Medali eksklusif &amp; E-Certificate Finisher resmi menjadi milikmu!”
+      </div>
+
+      <div class="mt-6 flex flex-col sm:flex-row gap-2.5 justify-center">
+        <button id="shareWishBtn" class="btn btn-wish text-xs">✨ SALIN UCAPAN KEMENANGAN</button>
+        <button id="closeCongratsBtn" class="btn btn-ghost text-xs">KEMBALI KE DASHBOARD</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== STARDUST ANIMATION SCRIPT ==================== -->
+  <script>
+    (function initStardust() {
+      const canvas = document.getElementById('stardustCanvas');
+      const ctx = canvas.getContext('2d');
+      let w, h, particles = [], shootingStars = [];
+
+      function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      const colors = ['#fff9e6', '#f5d69b', '#f4b8ce', '#d3c2fb', '#ffffff'];
+
+      // Create 110 twinkling stardust particles
+      for (let i = 0; i < 110; i++) {
+        particles.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: Math.random() * 2.1 + 0.4,
+          vx: (Math.random() - 0.5) * 0.22,
+          vy: -Math.random() * 0.28 - 0.05,
+          alpha: Math.random(),
+          dAlpha: (Math.random() * 0.018 + 0.005) * (Math.random() < 0.5 ? 1 : -1),
+          color: colors[Math.floor(Math.random() * colors.length)],
+          isSparkle: Math.random() < 0.22
+        });
+      }
+
+      function spawnShootingStar() {
+        shootingStars.push({
+          x: Math.random() * w * 0.85,
+          y: Math.random() * h * 0.35,
+          len: Math.random() * 110 + 70,
+          speed: Math.random() * 7 + 6,
+          angle: Math.PI / 5.5,
+          life: 1
+        });
+      }
+
+      setInterval(() => {
+        if (shootingStars.length < 2 && Math.random() < 0.65) spawnShootingStar();
+      }, 2800);
+
+      function drawFourPointStar(cx, cy, radius, color, alpha) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - radius * 2.2);
+        ctx.quadraticCurveTo(cx, cy, cx + radius * 2.2, cy);
+        ctx.quadraticCurveTo(cx, cy, cx, cy + radius * 2.2);
+        ctx.quadraticCurveTo(cx, cy, cx - radius * 2.2, cy);
+        ctx.quadraticCurveTo(cx, cy, cx, cy - radius * 2.2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function animate() {
+        ctx.clearRect(0, 0, w, h);
+
+        // Stardust particles
+        for (const p of particles) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.alpha += p.dAlpha;
+          if (p.alpha <= 0.1 || p.alpha >= 0.95) p.dAlpha *= -1;
+          if (p.y < -10) { p.y = h + 10; p.x = Math.random() * w; }
+          if (p.x < -10) p.x = w + 10;
+          if (p.x > w + 10) p.x = -10;
+
+          if (p.isSparkle) {
+            drawFourPointStar(p.x, p.y, p.r * 1.4, p.color, p.alpha);
+          } else {
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, Math.min(1, p.alpha));
+            ctx.fillStyle = p.color;
+            ctx.shadowBlur = 8;
+            ctx.shadowColor = p.color;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+        }
+
+        // Shooting stars
+        for (let i = shootingStars.length - 1; i >= 0; i--) {
+          const s = shootingStars[i];
+          const dx = Math.cos(s.angle) * s.speed;
+          const dy = Math.sin(s.angle) * s.speed;
+          s.x += dx;
+          s.y += dy;
+          s.life -= 0.016;
+
+          if (s.life <= 0) {
+            shootingStars.splice(i, 1);
+            continue;
+          }
+
+          const tailX = s.x - Math.cos(s.angle) * s.len;
+          const tailY = s.y - Math.sin(s.angle) * s.len;
+          const grad = ctx.createLinearGradient(s.x, s.y, tailX, tailY);
+          grad.addColorStop(0, `rgba(255, 246, 214, ${s.life})`);
+          grad.addColorStop(0.4, `rgba(244, 184, 206, ${s.life * 0.6})`);
+          grad.addColorStop(1, 'rgba(245, 214, 155, 0)');
+
+          ctx.save();
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 2.2;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(s.x, s.y);
+          ctx.lineTo(tailX, tailY);
+          ctx.stroke();
+
+          drawFourPointStar(s.x, s.y, 2.2, '#fff9e6', s.life);
+          ctx.restore();
+        }
+
+        requestAnimationFrame(animate);
+      }
+
+      window.addEventListener('load', animate);
+    })();
+  </script>
+
+  <!-- ==================== APP LOGIC & 33 DUMMY USERS + FIREBASE ==================== -->
+  <script type="module">
+    import { initializeApp, deleteApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
+    import { getAuth, signInWithEmailAndPassword, signOut, createUserWithEmailAndPassword, updatePassword } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
+    import { getFirestore, doc, getDoc, getDocs, collection, query, where, setDoc, updateDoc, deleteDoc, onSnapshot, serverTimestamp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+
+    const firebaseConfig = {
+      apiKey: 'AIzaSyAFC8mEu_TbDxLlUVTyGgCYq_4-mxIutn0',
+      authDomain: 'be2virtualrun.firebaseapp.com',
+      projectId: 'be2virtualrun',
+      storageBucket: 'be2virtualrun.firebasestorage.app',
+      messagingSenderId: '457921237836',
+      appId: '1:457921237836:web:38dc6c901d5736785275e9',
+      measurementId: 'G-EK36JGMYNQ'
+    };
+
+    const app = initializeApp(firebaseConfig, 'starlight-wish-portal');
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const COLLECTION = 'starlight_runners';
+    const LEADERBOARD = 'starlight_leaderboard';
+    const ADMIN_EMAIL = 'admin@be2virtual.run';
+    const LOCAL_STORE_KEY = 'starlight_wish_33_runners_v2';
+
+    // 24 Kumpulan Kutipan Langit, Bintang, Harapan & Motivasi
+    const COSMIC_QUOTES = [
+      {
+        category: 'STARLIGHT WISH',
+        text: '“Bahkan bintang paling kecil pun tetap bersinar di tengah gelapnya semesta. Teruslah melangkah, karena setiap jejakmu sedang merangkai cahaya.”',
+        author: 'Bisikan Langit Malam · Starlight Wish 2027'
+      },
+      {
+        category: 'HOPE & HORIZON',
+        text: '“Langit malam tidak pernah terburu-buru menghadirkan fajar. Nikmati setiap napas dan langkah larimu; harapan indah selalu menunggu di garis akhir.”',
+        author: 'Konstelasi Harapan · 5K Journey'
+      },
+      {
+        category: 'COSMIC MOTIVATION',
+        text: '“Kamu terbuat dari debu bintang yang sama dengan galaksi paling terang. Tidak ada jarak yang terlalu jauh bagi hati yang berani bermimpi.”',
+        author: 'Penjaga Cahaya · Starlight Runner'
+      },
+      {
+        category: 'GIRL WISH AFFIRMATION',
+        text: '“Berlarilah bukan untuk mengalahkan siapa pun, melainkan untuk membuktikan pada dirimu sendiri bahwa setiap doa dan harapanmu layak diperjuangkan.”',
+        author: 'Make A Wish 2027 · Starlight Edition'
+      },
+      {
+        category: 'MIDNIGHT SERENITY',
+        text: '“Di bawah taburan bintang, setiap tetes keringat berubah menjadi kilau perak. Lima kilometer bukan sekadar angka, melainkan kisah keberanianmu.”',
+        author: 'Jurnal Langit Malam · Starlight Wish'
+      },
+      {
+        category: 'SHOOTING STAR',
+        text: '“Jangan menunggu bintang jatuh untuk membuat harapan—jadilah bintang jatuh itu sendiri yang melesat penuh semangat menembus batas dirimu.”',
+        author: 'Semesta Berbisik · 5K Virtual Run'
+      },
+      {
+        category: 'CELESTIAL GRACE',
+        text: '“Ketika kakimu mulai lelah, tengadahlah ke langit. Ribuan cahaya kecil sedang bersorak merayakan setiap langkah yang tidak pernah kamu hentikan.”',
+        author: 'Langit Harapan · Starlight Wish 2027'
+      },
+      {
+        category: 'DREAM CHASER',
+        text: '“Bintang-bintang hanya bisa terlihat indah saat langit gelap. Maka bersinarlah paling terang justru di saat langkah terasa paling menantang.”',
+        author: 'Galaxy of Runners · Starlight Wish'
+      },
+      {
+        category: 'AURORA PROMISE',
+        text: '“Setiap langkah pagi atau senjamu adalah janji lembut pada diri sendiri bahwa kamu layak tumbuh, kuat, dan bahagia di bawah langit yang luas.”',
+        author: 'Cahaya Aurora · Starlight Wish'
+      },
+      {
+        category: 'LUNAR WHISPER',
+        text: '“Bulan tidak pernah iri pada terangnya matahari; ia bersinar anggun pada waktunya sendiri. Begitu pula ritme larimu hari ini.”',
+        author: 'Bisikan Rembulan · 5K Virtual Run'
+      },
+      {
+        category: 'STARDUST SOUL',
+        text: '“Jangan remehkan langkah kecil sejauh seratus meter. Konstelasi terbesar di angkasa pun tersusun dari titik-titik cahaya yang saling terhubung.”',
+        author: 'Penenun Bintang · Starlight Wish 2027'
+      },
+      {
+        category: 'INFINITE SKY',
+        text: '“Langit tidak pernah memberi batas pada seberapa tinggi harapan boleh terbang, dan jalanan tidak pernah menolak langkah yang tulus berjuang.”',
+        author: 'Cakrawala Harapan · Starlight Runner'
+      },
+      {
+        category: 'WISH UPON A STAR',
+        text: '“Pejamkan mata sejenak sebelum mulai berlari, titipkan satu harapan paling tulus ke langit, lalu jemput ia di garis finis kelima kilometermu.”',
+        author: 'Make A Wish 2027 · Starlight Portal'
+      },
+      {
+        category: 'VELVET NIGHT',
+        text: '“Angin malam selalu tahu cara memeluk pelari yang pantang menyerah. Teruslah bergerak, karena keajaiban sedang menyusul di belakangmu.”',
+        author: 'Langit Beludru · Starlight Wish'
+      },
+      {
+        category: 'GOLDEN CONSTELLATION',
+        text: '“Setiap kilometer yang kamu catat adalah satu bintang emas baru di peta perjalananmu. Kamu jauh lebih kuat daripada keraguanmu kemarin.”',
+        author: 'Konstelasi Emas · 5K Challenge'
+      },
+      {
+        category: 'SOFT STRENGTH',
+        text: '“Kelembutan hati dan ketangguhan langkah bisa berjalan beriringan. Kamu adalah bukti bahwa impian indah selalu menemukan jalannya.”',
+        author: 'Girl Wish Chronicle · Starlight 2027'
+      },
+      {
+        category: 'NEBULA DREAMS',
+        text: '“Di dalam kabut nebula lahir bintang-bintang baru. Di dalam setiap napasmu yang terengah hari ini lahir versi dirimu yang lebih berani.”',
+        author: 'Nebula Harapan · Starlight Wish'
+      },
+      {
+        category: 'TWILIGHT MAGIC',
+        text: '“Senja mengajarkan bahwa akhir sebuah hari bisa begitu memukau—sama seperti garis finis yang menantimu dengan kilau medali Starlight Wish.”',
+        author: 'Sihir Senja · 5K Virtual Run'
+      },
+      {
+        category: 'COMET TRAIL',
+        text: '“Komet meninggalkan jejak cahaya ke mana pun ia melintas. Biarkan langkah kakimu hari ini meninggalkan jejak semangat bagi dirimu esok hari.”',
+        author: 'Jejak Komet · Starlight Wish 2027'
+      },
+      {
+        category: 'NORTH STAR',
+        text: '“Saat arah terasa kabur, jadikan harapanmu sebagai Bintang Utara. Selama kamu terus melangkah, kamu tidak akan pernah tersesat.”',
+        author: 'Bintang Utara · Starlight Sanctuary'
+      },
+      {
+        category: 'RADIANT HEART',
+        text: '“Tidak ada langkah yang sia-sia di bawah semesta yang mencatat setiap usaha. Rayakan dirimu hari ini karena telah berani memulai.”',
+        author: 'Hati Bercahaya · Starlight Wish'
+      },
+      {
+        category: 'CELESTIAL RHYTHM',
+        text: '“Dengarkan detak jantungmu yang berpadu dengan irama semesta. Kamu sedang menari bersama bintang-bintang menuju 5 kilometer penuh makna.”',
+        author: 'Irama Langit · 5K Virtual Run'
+      },
+      {
+        category: 'SILVER LINING',
+        text: '“Di balik awan mendung sekalipun, langit biru dan taburan bintang tidak pernah pergi. Tetaplah melangkah hingga cahayamu menembus batas.”',
+        author: 'Garis Perak Langit · Starlight 2027'
+      },
+      {
+        category: 'ETERNAL WISH',
+        text: '“Suatu hari nanti kamu akan menoleh ke belakang dan tersenyum bangga: bahwa di bawah langit Starlight Wish, kamu pernah menaklukkan dirimu sendiri.”',
+        author: 'Harapan Abadi · Starlight Wish 2027'
+      }
+    ];
+
+    // 33 Pelari Terdaftar Campur Cowok & Cewek (17 Cewek, 16 Cowok)
+    const DUMMY_33_SPEC = [
+      { id: 'SW-001', name: 'Aurelia Putri Kirana', bib: 'SW-2027-001', gender: 'F', km: 5.00, jersey: 'Rose Gold Champagne' },
+      { id: 'SW-002', name: 'Raka Aditya Pratama', bib: 'SW-2027-002', gender: 'M', km: 5.00, jersey: 'Navy Purple Gold' },
+      { id: 'SW-003', name: 'Nadia Safira Azzahra', bib: 'SW-2027-003', gender: 'F', km: 4.50, jersey: 'Lilac Mint Pastel' },
+      { id: 'SW-004', name: 'Dimas Arya Wijaya', bib: 'SW-2027-004', gender: 'M', km: 4.20, jersey: 'Midnight Black Gold' },
+      { id: 'SW-005', name: 'Clarissa Belle Wijaya', bib: 'SW-2027-005', gender: 'F', km: 5.00, jersey: 'Rose Gold Champagne' },
+      { id: 'SW-006', name: 'Fajar Nugraha Ramadhan', bib: 'SW-2027-006', gender: 'M', km: 3.80, jersey: 'Teal Emerald Gold' },
+      { id: 'SW-007', name: 'Keisha Maharani Putri', bib: 'SW-2027-007', gender: 'F', km: 3.50, jersey: 'Rose Gold Champagne' },
+      { id: 'SW-008', name: 'Alvin Sebastian Tan', bib: 'SW-2027-008', gender: 'M', km: 5.00, jersey: 'Navy Purple Gold' },
+      { id: 'SW-009', name: 'Shafa Kamila Zahra', bib: 'SW-2027-009', gender: 'F', km: 2.80, jersey: 'Lilac Mint Pastel' },
+      { id: 'SW-010', name: 'Reza Mahendra Kusuma', bib: 'SW-2027-010', gender: 'M', km: 3.10, jersey: 'Maroon Burgundy Gold' },
+      { id: 'SW-011', name: 'Vania Elysia Santoso', bib: 'SW-2027-011', gender: 'F', km: 5.00, jersey: 'Rose Gold Champagne' },
+      { id: 'SW-012', name: 'Bagas Satrio Wibowo', bib: 'SW-2027-012', gender: 'M', km: 2.50, jersey: 'Midnight Black Gold' },
+      { id: 'SW-013', name: 'Anindya Larasati Dewi', bib: 'SW-2027-013', gender: 'F', km: 4.10, jersey: 'Lilac Mint Pastel' },
+      { id: 'SW-014', name: 'Kevin Jonathan Lim', bib: 'SW-2027-014', gender: 'M', km: 4.75, jersey: 'Navy Purple Gold' },
+      { id: 'SW-015', name: 'Tiara Amalia Putri', bib: 'SW-2027-015', gender: 'F', km: 1.80, jersey: 'Rose Gold Champagne' },
+      { id: 'SW-016', name: 'Ilham Akbar Maulana', bib: 'SW-2027-016', gender: 'M', km: 2.20, jersey: 'Teal Emerald Gold' },
+      { id: 'SW-017', name: 'Giselle Natasya Hartono', bib: 'SW-2027-017', gender: 'F', km: 3.90, jersey: 'Rose Gold Champagne' },
+      { id: 'SW-018', name: 'Daffa Rizky Fadillah', bib: 'SW-2027-018', gender: 'M', km: 5.00, jersey: 'Midnight Black Gold' },
+      { id: 'SW-019', name: 'Salsabila Khairunnisa', bib: 'SW-2027-019', gender: 'F', km: 2.40, jersey: 'Lilac Mint Pastel' },
+      { id: 'SW-020', name: 'Galih Permana Putra', bib: 'SW-2027-020', gender: 'M', km: 1.50, jersey: 'Maroon Burgundy Gold' },
+      { id: 'SW-021', name: 'Felicia Evelyn Gunawan', bib: 'SW-2027-021', gender: 'F', km: 5.00, jersey: 'Rose Gold Champagne' },
+      { id: 'SW-022', name: 'Naufal Hakim Syahputra', bib: 'SW-2027-022', gender: 'M', km: 3.40, jersey: 'Navy Purple Gold' },
+      { id: 'SW-023', name: 'Zaskia Melati Kusuma', bib: 'SW-2027-023', gender: 'F', km: 3.00, jersey: 'Lilac Mint Pastel' },
+      { id: 'SW-024', name: 'Bima Sakti Pangestu', bib: 'SW-2027-024', gender: 'M', km: 4.00, jersey: 'Teal Emerald Gold' },
+      { id: 'SW-025', name: 'Celine Angelica Wijaya', bib: 'SW-2027-025', gender: 'F', km: 4.60, jersey: 'Rose Gold Champagne' },
+      { id: 'SW-026', name: 'Farhan Zulfikar Ali', bib: 'SW-2027-026', gender: 'M', km: 2.90, jersey: 'Midnight Black Gold' },
+      { id: 'SW-027', name: 'Adinda Sekar Ayu', bib: 'SW-2027-027', gender: 'F', km: 1.20, jersey: 'Lilac Mint Pastel' },
+      { id: 'SW-028', name: 'Reyhan Pratama Putra', bib: 'SW-2027-028', gender: 'M', km: 3.60, jersey: 'Navy Purple Gold' },
+      { id: 'SW-029', name: 'Kayla Azzahra Putri', bib: 'SW-2027-029', gender: 'F', km: 5.00, jersey: 'Rose Gold Champagne' },
+      { id: 'SW-030', name: 'Yoga Wicaksono', bib: 'SW-2027-030', gender: 'M', km: 1.90, jersey: 'Maroon Burgundy Gold' },
+      { id: 'SW-031', name: 'Mutiara Indah Permata', bib: 'SW-2027-031', gender: 'F', km: 3.25, jersey: 'Rose Gold Champagne' },
+      { id: 'SW-032', name: 'Andra Kurniawan', bib: 'SW-2027-032', gender: 'M', km: 4.40, jersey: 'Teal Emerald Gold' },
+      { id: 'SW-033', name: 'Luna Estelle Maharani', bib: 'SW-2027-033', gender: 'F', km: 4.85, jersey: 'Lilac Mint Pastel' }
+    ].map(u => ({
+      ...u,
+      status: 'aktif',
+      isRegisteredPreset: true,
+      activities: u.km > 0 ? [
+        ...(u.km > 2.5 ? [
+          { activity_id: `${u.id}-A1`, date: '2026-12-08', distance: 2.50, link: '' },
+          { activity_id: `${u.id}-A2`, date: '2026-12-10', distance: Number((u.km - 2.50).toFixed(2)), link: '' }
+        ] : [
+          { activity_id: `${u.id}-A1`, date: '2026-12-10', distance: u.km, link: '' }
+        ])
+      ] : []
+    }));
+
+    let current = null;
+    let isAdmin = false;
+    let runnerCache = [];
+    let lbFilter = 'ALL';
+    let stopOwn = null;
+    let stopAll = null;
+    let submitting = false;
+    let currentQuoteIndex = 0;
+
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+
+    function toast(msg, error = false) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.style.background = error ? 'linear-gradient(120deg, #881337, #4c0519)' : 'linear-gradient(120deg, #fff6fb, #fbe8c8)';
+      el.style.color = error ? '#ffe4e6' : '#29183a';
+      el.classList.remove('hidden');
+      clearTimeout(toast.t);
+      toast.t = setTimeout(() => el.classList.add('hidden'), 4000);
+    }
+
+    function show(view) {
+      ['loginView', 'adminLoginView', 'appView'].forEach(id => $(id).classList.add('hidden'));
+      $(view).classList.remove('hidden');
+      if (view === 'adminLoginView') $(view).classList.add('flex');
+    }
+
+    function normalizeId(id) { return id.trim().toLowerCase(); }
+    function emailFor(id) {
+      const v = id.trim();
+      return v.includes('@') ? v : `${normalizeId(v)}@be2virtualrun.com`;
+    }
+
+    function loadDummyStore() {
+      try {
+        const raw = localStorage.getItem(LOCAL_STORE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      localStorage.setItem(LOCAL_STORE_KEY, JSON.stringify(DUMMY_33_SPEC));
+      return JSON.parse(JSON.stringify(DUMMY_33_SPEC));
+    }
+
+    function saveDummyStore(list) {
+      try { localStorage.setItem(LOCAL_STORE_KEY, JSON.stringify(list)); } catch (e) {}
+    }
+
+    let dummyStore = loadDummyStore();
+
+    function mapRunner(id, d) {
+      const km = Number(d.completedKm ?? d.approved_distance ?? d.km ?? 0) || 0;
+      return {
+        id,
+        uid: d.uid || '',
+        name: d.participant_name || d.name || d.nama || id,
+        bib: d.bib_number || d.bib || d.nomorBib || id,
+        gender: d.gender || 'F',
+        jersey: d.jersey || 'Rose Gold Champagne',
+        km: Math.max(0, km),
+        status: d.status || 'aktif',
+        activities: Array.isArray(d.activities) ? d.activities : [],
+        isRegisteredPreset: Boolean(d.isRegisteredPreset || d.isDemo),
+        updatedAt: d.updated_at || null
+      };
+    }
+
+    function stopListeners() {
+      if (stopOwn) { stopOwn(); stopOwn = null; }
+      if (stopAll) { stopAll(); stopAll = null; }
+    }
+
+    // ==================== QUOTE OF THE DAY GENERATOR & JPG EXPORT ====================
+    function renderQuoteCard(index) {
+      const safeIndex = ((index % COSMIC_QUOTES.length) + COSMIC_QUOTES.length) % COSMIC_QUOTES.length;
+      currentQuoteIndex = safeIndex;
+      const q = COSMIC_QUOTES[safeIndex];
+      $('quoteCategory').textContent = q.category;
+      $('quoteText').textContent = q.text;
+      $('quoteAuthor').textContent = `— ${q.author}`;
+      $('quoteCounterBadge').textContent = `${safeIndex + 1} / ${COSMIC_QUOTES.length}`;
+      $('quoteRunnerName').textContent = current ? current.name : 'Starlight Runner';
+      $('quoteDateLabel').textContent = new Date().toLocaleDateString('id-ID', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      });
+    }
+
+    function pickRandomQuote() {
+      if (COSMIC_QUOTES.length <= 1) return renderQuoteCard(0);
+      let nextIdx = Math.floor(Math.random() * COSMIC_QUOTES.length);
+      if (nextIdx === currentQuoteIndex) {
+        nextIdx = (nextIdx + 1) % COSMIC_QUOTES.length;
+      }
+      renderQuoteCard(nextIdx);
+    }
+
+    $('generateQuoteBtn').onclick = pickRandomQuote;
+    $('generateQuoteBtn2').onclick = pickRandomQuote;
+
+    function roundRectPath(ctx, x, y, width, height, radius) {
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.lineTo(x + width - radius, y);
+      ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+      ctx.lineTo(x + width, y + height - radius);
+      ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+      ctx.lineTo(x + radius, y + height);
+      ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+      ctx.lineTo(x, y + radius);
+      ctx.quadraticCurveTo(x, y, x + radius, y);
+      ctx.closePath();
+    }
+
+    function wrapCanvasLines(ctx, text, maxWidth) {
+      const words = text.split(/\s+/);
+      const lines = [];
+      let line = '';
+      for (const word of words) {
+        const test = line ? `${line} ${word}` : word;
+        if (ctx.measureText(test).width > maxWidth && line) {
+          lines.push(line);
+          line = word;
+        } else {
+          line = test;
+        }
+      }
+      if (line) lines.push(line);
+      return lines;
+    }
+
+    function downloadQuoteCardAsJpg() {
+      const q = COSMIC_QUOTES[currentQuoteIndex % COSMIC_QUOTES.length];
+      const runnerName = current ? current.name : 'Starlight Runner';
+      const runnerBib = current ? `BIB ${current.bib}` : '5K VIRTUAL RUN';
+      const dateStr = new Date().toLocaleDateString('id-ID', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      });
+
+      const canvas = document.createElement('canvas');
+      const W = 1200;
+      const H = 1500;
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+
+      // Deep Midnight Starlight Background
+      const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+      bgGrad.addColorStop(0, '#0d0b1a');
+      bgGrad.addColorStop(0.5, '#1e163b');
+      bgGrad.addColorStop(1, '#311d45');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Ambient Nebula Glows
+      const glowTop = ctx.createRadialGradient(240, 260, 20, 240, 260, 520);
+      glowTop.addColorStop(0, 'rgba(244, 184, 206, 0.28)');
+      glowTop.addColorStop(1, 'rgba(244, 184, 206, 0)');
+      ctx.fillStyle = glowTop;
+      ctx.fillRect(0, 0, W, H);
+
+      const glowBottom = ctx.createRadialGradient(960, 1220, 20, 960, 1220, 560);
+      glowBottom.addColorStop(0, 'rgba(245, 214, 155, 0.24)');
+      glowBottom.addColorStop(1, 'rgba(245, 214, 155, 0)');
+      ctx.fillStyle = glowBottom;
+      ctx.fillRect(0, 0, W, H);
+
+      // Deterministic Twinkling Stars on Card
+      const starPalette = ['#fff9e6', '#f5d69b', '#f4b8ce', '#d3c2fb'];
+      for (let i = 0; i < 85; i++) {
+        const sx = ((i * 173 + 97) % (W - 80)) + 40;
+        const sy = ((i * 293 + 53) % (H - 80)) + 40;
+        const sr = (i % 3) + 1.2;
+        ctx.save();
+        ctx.globalAlpha = 0.35 + (i % 5) * 0.12;
+        ctx.fillStyle = starPalette[i % starPalette.length];
+        ctx.beginPath();
+        ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Shooting Star Accent Top-Right
+      ctx.save();
+      const shootGrad = ctx.createLinearGradient(1040, 180, 760, 310);
+      shootGrad.addColorStop(0, 'rgba(255, 246, 214, 0.95)');
+      shootGrad.addColorStop(0.5, 'rgba(244, 184, 206, 0.5)');
+      shootGrad.addColorStop(1, 'rgba(245, 214, 155, 0)');
+      ctx.strokeStyle = shootGrad;
+      ctx.lineWidth = 3.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(1040, 180);
+      ctx.lineTo(760, 310);
+      ctx.stroke();
+      ctx.restore();
+
+      // Inner Glass Card Frame
+      const pad = 84;
+      const cardX = pad;
+      const cardY = pad;
+      const cardW = W - pad * 2;
+      const cardH = H - pad * 2;
+
+      ctx.save();
+      roundRectPath(ctx, cardX, cardY, cardW, cardH, 52);
+      const cardGrad = ctx.createLinearGradient(cardX, cardY, cardX + cardW, cardY + cardH);
+      cardGrad.addColorStop(0, 'rgba(255, 255, 255, 0.11)');
+      cardGrad.addColorStop(0.5, 'rgba(244, 184, 206, 0.08)');
+      cardGrad.addColorStop(1, 'rgba(245, 214, 155, 0.11)');
+      ctx.fillStyle = cardGrad;
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = 'rgba(245, 214, 155, 0.48)';
+      ctx.stroke();
+      ctx.restore();
+
+      // Header Brand
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#fbe6be';
+      ctx.font = '700 22px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('MAKE A WISH 2027  ·  VIRTUAL RUN 5K', W / 2, 200);
+
+      const titleGrad = ctx.createLinearGradient(340, 220, 860, 290);
+      titleGrad.addColorStop(0, '#fff5dc');
+      titleGrad.addColorStop(0.5, '#f5d69b');
+      titleGrad.addColorStop(1, '#f4b8ce');
+      ctx.fillStyle = titleGrad;
+      ctx.font = '700 66px "Cormorant Garamond", Georgia, serif';
+      ctx.fillText('STARLIGHT WISH', W / 2, 275);
+
+      // Category Pill
+      const pillText = `✦  ${q.category}  ✦`;
+      ctx.font = '700 21px "Plus Jakarta Sans", sans-serif';
+      const pillW = Math.max(360, ctx.measureText(pillText).width + 72);
+      const pillH = 52;
+      const pillX = (W - pillW) / 2;
+      const pillY = 335;
+      ctx.save();
+      roundRectPath(ctx, pillX, pillY, pillW, pillH, 26);
+      ctx.fillStyle = 'rgba(245, 214, 155, 0.16)';
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = 'rgba(245, 214, 155, 0.5)';
+      ctx.stroke();
+      ctx.fillStyle = '#fbe6be';
+      ctx.fillText(pillText, W / 2, pillY + 34);
+      ctx.restore();
+
+      // Main Poetic Quote Text
+      ctx.fillStyle = '#fff9fd';
+      ctx.font = 'italic 600 52px "Cormorant Garamond", Georgia, serif';
+      const lines = wrapCanvasLines(ctx, q.text, cardW - 150);
+      const lineHeight = 74;
+      const blockHeight = lines.length * lineHeight;
+      const startY = Math.max(510, 740 - blockHeight / 2);
+
+      lines.forEach((line, idx) => {
+        ctx.fillText(line, W / 2, startY + idx * lineHeight);
+      });
+
+      // Author Line
+      const authorY = startY + blockHeight + 55;
+      ctx.fillStyle = '#f5d69b';
+      ctx.font = '700 24px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(`— ${q.author.toUpperCase()}`, W / 2, authorY);
+
+      // Divider Line
+      const divY = H - 290;
+      ctx.strokeStyle = 'rgba(245, 214, 155, 0.28)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(cardX + 90, divY);
+      ctx.lineTo(cardX + cardW - 90, divY);
+      ctx.stroke();
+
+      // Runner Personalization Footer
+      ctx.fillStyle = '#f4b8ce';
+      ctx.font = '600 22px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('BISIKAN SEMESTA UNTUK PELARI', W / 2, divY + 58);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 34px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(runnerName, W / 2, divY + 106);
+
+      ctx.fillStyle = '#d8c8e6';
+      ctx.font = '600 21px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(`${runnerBib}  •  ${dateStr}  •  #StarlightWish5K`, W / 2, divY + 150);
+
+      // Export as JPG Download
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.94);
+      const link = document.createElement('a');
+      const slug = runnerName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || 'runner';
+      link.download = `starlight-wish-quote-${slug}.jpg`;
+      link.href = dataUrl;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      toast('Kartu ucapan berhasil diunduh dalam format JPG! ✨');
+    }
+
+    $('copyQuoteBtn').onclick = downloadQuoteCardAsJpg;
+
+    function showCongratsModal(runner) {
+      $('congratsName').textContent = runner.name;
+      $('congratsKm').textContent = runner.km.toFixed(2) + ' KM';
+      $('congratsModal').classList.remove('hidden');
+    }
+
+    $('closeCongrats').onclick = () => $('congratsModal').classList.add('hidden');
+    $('closeCongratsBtn').onclick = () => $('congratsModal').classList.add('hidden');
+    $('openCongratsPreview').onclick = () => { if (current) showCongratsModal(current); };
+
+    $('shareWishBtn').onclick = () => {
+      if (!current) return;
+      const text = `✦ STARLIGHT WISH 5K FINISHER ✦\nSelamat kepada ${current.name} (BIB ${current.bib}) yang telah menyelesaikan tantangan 5K Virtual Run dengan total ${current.km.toFixed(2)} KM! Make a wish 2027 ✨`;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      toast('Ucapan selamat berhasil disalin ke clipboard! ✨');
+    };
+
+    function setMemberView() {
+      isAdmin = false;
+      $('memberNav').classList.remove('hidden');
+      $('memberPages').classList.remove('hidden');
+      $('adminPanel').classList.add('hidden');
+      $('appView').classList.remove('hidden');
+      show('appView');
+      switchPage('dashboard');
+    }
+
+    function setAdminView() {
+      isAdmin = true;
+      $('memberNav').classList.add('hidden');
+      $('memberPages').classList.add('hidden');
+      $('adminPanel').classList.remove('hidden');
+      $('appView').classList.remove('hidden');
+      show('appView');
+      loadAdminData();
+    }
+
+    function switchPage(page) {
+      document.querySelectorAll('#memberPages > section').forEach(s => s.classList.add('hidden'));
+      $('page-' + page).classList.remove('hidden');
+      document.querySelectorAll('.navbtn').forEach(b => b.classList.toggle('active', b.dataset.page === page));
+    }
+
+    function renderMember() {
+      if (!current) return;
+      const pct = Math.min(100, Math.round((current.km / 5) * 100));
+      const isFinished = current.km >= 5;
+
+      $('headerName').textContent = current.name;
+      $('headerBib').textContent = 'BIB ' + current.bib;
+
+      // Greeting khusus: Hai (nama user) sudah lari hari ini?
+      $('personalGreeting').innerHTML = `Hai <span class="gold-text">${esc(current.name)}</span>, sudah lari hari ini?`;
+      $('genderBadge').textContent = current.gender === 'F' ? '♀ Starlight Girl Runner' : '♂ Starlight Runner';
+
+      $('dashKm').textContent = current.km.toFixed(2);
+      $('dashRemaining').textContent = Math.max(0, 5 - current.km).toFixed(2);
+      $('dashPercent').textContent = pct + '%';
+      $('dashBar').style.width = pct + '%';
+      $('dashStatus').textContent = isFinished ? 'HARAPAN TERWUJUD ✨' : 'MENYUSURI BINTANG';
+
+      $('openCongratsPreview').classList.toggle('hidden', !isFinished);
+
+      $('profileName').textContent = current.name;
+      $('profileBib').textContent = current.bib;
+      $('profileId').textContent = current.id;
+      $('profileJersey').textContent = current.jersey || 'Rose Gold Champagne';
+      $('editProfileName').value = current.name;
+      $('quoteRunnerName').textContent = current.name;
+
+      const milestones = [
+        { km: 1, icon: '🌙', label: 'First Spark' },
+        { km: 3, icon: '⭐', label: 'Starlight Glow' },
+        { km: 5, icon: '👑', label: 'Wish Granted' }
+      ];
+      $('milestones').innerHTML = milestones.map(m => {
+        const unlocked = current.km >= m.km;
+        return `
+          <div class="text-center p-3.5 rounded-2xl transition ${unlocked ? 'wish-card' : 'bg-white/5 opacity-55 border border-white/10'}">
+            <div class="text-2xl">${m.icon}</div>
+            <p class="text-xs font-extrabold mt-2 text-amber-200">${m.km} KM</p>
+            <p class="text-[11px] text-pink-100 mt-0.5">${m.label}</p>
+            <p class="text-[10px] mt-1 font-bold ${unlocked ? 'text-emerald-300' : 'muted'}">${unlocked ? 'UNLOCKED ✦' : 'LOCKED'}</p>
+          </div>
+        `;
+      }).join('');
+
+      const acts = [...current.activities].sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+      $('activityList').innerHTML = acts.length
+        ? acts.map(a => `
+          <article class="wish-card rounded-2xl p-4 flex justify-between gap-3 items-center">
+            <div>
+              <p class="font-bold text-white">${esc(a.date || '')}</p>
+              <p class="text-xs muted mt-1">${a.link ? `<a class="underline text-amber-200" target="_blank" rel="noopener" href="${esc(a.link)}">Lihat bukti lari ↗</a>` : 'Catatan lari Starlight Wish'}</p>
+            </div>
+            <p class="font-extrabold text-xl gold-text">+${Number(a.distance || 0).toFixed(2)} <span class="text-xs">KM</span></p>
+          </article>
+        `).join('')
+        : '<p class="muted text-sm">Belum ada aktivitas tercatat. Yuk mulai langkah pertamamu hari ini!</p>';
+    }
+
+    function mergeWithDummy33(firebaseList) {
+      const map = new Map();
+      dummyStore.forEach(d => map.set(d.id, mapRunner(d.id, d)));
+      firebaseList.forEach(f => map.set(f.id, f));
+      return Array.from(map.values());
+    }
+
+    function renderLeaderboard() {
+      let rows = [...runnerCache].filter(r => r.status.toLowerCase() !== 'nonaktif');
+      if (lbFilter === 'F') rows = rows.filter(r => r.gender === 'F');
+      if (lbFilter === 'M') rows = rows.filter(r => r.gender === 'M');
+      rows.sort((a, b) => b.km - a.km || a.name.localeCompare(b.name));
+
+      $('leaderboardBody').innerHTML = rows.length
+        ? rows.map((r, i) => `
+          <tr class="${current && r.id === current.id ? 'bg-pink-200/10' : ''}">
+            <td class="font-extrabold text-amber-200">${i === 0 ? '👑 ' : i === 1 ? '✦ ' : i === 2 ? '✧ ' : ''}${i + 1}</td>
+            <td class="font-bold">
+              <span class="mr-1 text-pink-200">${r.gender === 'F' ? '♀' : '♂'}</span>
+              ${esc(r.name)}
+              ${current && r.id === current.id ? ' <span class="pill ml-1">YOU</span>' : ''}
+            </td>
+            <td>
+              <div class="font-bold text-xs">${r.km.toFixed(2)} / 5.00 KM</div>
+              <div class="progress-track mt-1.5" style="height: 6px;">
+                <div class="progress-fill" style="width: ${Math.min(100, (r.km / 5) * 100)}%"></div>
+              </div>
+            </td>
+            <td>
+              ${r.km >= 5
+                ? '<span class="pill">FINISHER ✨</span>'
+                : '<span class="text-xs muted">IN PROGRESS</span>'}
+            </td>
+          </tr>
+        `).join('')
+        : '<tr><td colspan="4" class="muted">Belum ada peserta pada kategori ini.</td></tr>';
+    }
+
+    document.querySelectorAll('.filter-lb').forEach(btn => {
+      btn.addEventListener('click', () => {
+        lbFilter = btn.dataset.filter;
+        document.querySelectorAll('.filter-lb').forEach(b => b.classList.remove('bg-amber-200/30'));
+        btn.classList.add('bg-amber-200/30');
+        renderLeaderboard();
+      });
+    });
+
+    function attachMemberListeners() {
+      stopListeners();
+      runnerCache = mergeWithDummy33([]);
+      renderLeaderboard();
+
+      const ownRef = doc(db, COLLECTION, current.id);
+      stopOwn = onSnapshot(ownRef, snap => {
+        if (!snap.exists()) return;
+        const d = snap.data();
+        if (d.uid && d.uid !== auth.currentUser?.uid) return;
+        current = mapRunner(snap.id, d);
+        renderMember();
+      }, err => console.warn('Own listener:', err));
+
+      stopAll = onSnapshot(collection(db, LEADERBOARD), snap => {
+        const fbRunners = snap.docs.map(x => mapRunner(x.id, x.data()));
+        runnerCache = mergeWithDummy33(fbRunners);
+        renderLeaderboard();
+      }, err => console.warn('Leaderboard listener:', err));
+    }
+
+    async function loginParticipant(userId, password) {
+      const cleanId = userId.trim().toUpperCase();
+      if (cleanId === 'ADMIN@BE2VIRTUAL.RUN') {
+        throw new Error('Gunakan Gerbang Penjaga Bintang untuk masuk sebagai admin.');
+      }
+
+      // Login wajib menggunakan akun & kata sandi resmi yang diberikan admin
+      const cred = await signInWithEmailAndPassword(auth, emailFor(userId), password);
+      const id = userId.includes('@') ? cred.user.email.split('@')[0].toUpperCase() : cleanId;
+      let snap = await getDoc(doc(db, COLLECTION, id));
+      if (!snap.exists()) {
+        const q = await getDocs(query(collection(db, COLLECTION), where('participant_id', '==', id)));
+        if (!q.empty) snap = q.docs[0];
+      }
+      if (!snap.exists()) {
+        await signOut(auth);
+        throw new Error('Data STARLIGHT WISH untuk User ID ini belum terdaftar oleh admin.');
+      }
+      const d = snap.data();
+      if (d.uid && d.uid !== cred.user.uid) {
+        await signOut(auth);
+        throw new Error('Akun login tidak cocok dengan data pelari. Hubungi Penjaga Bintang.');
+      }
+      if (String(d.status || 'aktif').toLowerCase() !== 'aktif') {
+        await signOut(auth);
+        throw new Error('Status pelari sedang nonaktif. Hubungi Penjaga Bintang.');
+      }
+      current = mapRunner(snap.id, d);
+      current.id = snap.id;
+      setMemberView();
+      renderMember();
+      renderQuoteCard(Math.floor(Math.random() * COSMIC_QUOTES.length));
+      attachMemberListeners();
+    }
+
+    $('loginForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      $('loginError').classList.add('hidden');
+      $('loginBtn').disabled = true;
+      try {
+        await loginParticipant($('loginId').value.trim(), $('loginPassword').value);
+        toast(`Hai ${current.name}, selamat datang di Langit Harapan ✧`);
+      } catch (err) {
+        const code = err?.code || '';
+        const friendly = (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found')
+          ? 'User ID atau kata sandi salah. Gunakan akun resmi yang diberikan admin.'
+          : (err.message || 'Gagal memasuki langit harapan. Periksa User ID & Kata Sandi.');
+        $('loginError').textContent = friendly;
+        $('loginError').classList.remove('hidden');
+      } finally {
+        $('loginBtn').disabled = false;
+      }
+    });
+
+    $('adminToggle').onclick = () => show('adminLoginView');
+    $('backLogin').onclick = () => show('loginView');
+
+    $('adminLoginForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      $('adminLoginBtn').disabled = true;
+      $('adminLoginError').classList.add('hidden');
+      try {
+        const email = $('adminEmail').value.trim().toLowerCase();
+        if (email !== ADMIN_EMAIL) throw new Error('Email ini bukan akses Penjaga Bintang.');
+        await signInWithEmailAndPassword(auth, email, $('adminPassword').value);
+        setAdminView();
+        toast('Penjaga Bintang berhasil masuk.');
+      } catch (err) {
+        $('adminLoginError').textContent = err.message;
+        $('adminLoginError').classList.remove('hidden');
+      } finally {
+        $('adminLoginBtn').disabled = false;
+      }
+    });
+
+    $('logoutBtn').onclick = async () => {
+      stopListeners();
+      current = null;
+      isAdmin = false;
+      try { await signOut(auth); } catch (e) {}
+      $('loginPassword').value = '';
+      show('loginView');
+    };
+
+    document.querySelectorAll('.navbtn').forEach(b => b.addEventListener('click', () => switchPage(b.dataset.page)));
+
+    function openModal() {
+      if (!current) return;
+      const today = new Date();
+      const yyyy = today.getFullYear();
+      const mm = String(today.getMonth() + 1).padStart(2, '0');
+      const dd = String(today.getDate()).padStart(2, '0');
+      $('activityDate').value = `${yyyy}-${mm}-${dd}`;
+      $('activityDistance').value = '';
+      $('activityLink').value = '';
+      $('submitModal').classList.remove('hidden');
+    }
+    function closeModal() { $('submitModal').classList.add('hidden'); }
+    $('openSubmit').onclick = openModal;
+    $('openSubmit2').onclick = openModal;
+    $('closeSubmit').onclick = closeModal;
+    $('submitModal').addEventListener('click', e => { if (e.target === $('submitModal')) closeModal(); });
+
+    $('activityForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      if (!current || submitting) return;
+      if (!auth.currentUser) {
+        toast('Sesi login tidak ditemukan. Silakan masuk kembali menggunakan akun dari admin.', true);
+        return;
+      }
+
+      const rawDist = String($('activityDistance').value || '').replace(',', '.');
+      const distance = Number(rawDist);
+      const date = $('activityDate').value || new Date().toISOString().slice(0, 10);
+      let link = $('activityLink').value.trim();
+
+      if (!Number.isFinite(distance) || distance <= 0 || distance > 100) {
+        toast('Masukkan jarak tempuh yang valid antara 0.01 hingga 100 KM.', true);
+        return;
+      }
+
+      if (link && !/^https?:\/\//i.test(link)) {
+        link = 'https://' + link;
+      }
+
+      submitting = true;
+      $('activitySaveBtn').disabled = true;
+      const prevKm = Number(current.km || 0);
+
+      try {
+        const activity = {
+          activity_id: 'SW-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6).toUpperCase(),
+          date,
+          distance: Number(distance.toFixed(2)),
+          link,
+          created_at: new Date().toISOString()
+        };
+        const next = [activity, ...(Array.isArray(current.activities) ? current.activities : [])];
+        const km = Number((next.reduce((s, a) => s + Number(a.distance || 0), 0)).toFixed(2));
+        const remainingKm = Number(Math.max(0, 5 - km).toFixed(2));
+        const isFinished = km >= 5;
+        const nowIso = new Date().toISOString();
+
+        await setDoc(doc(db, COLLECTION, current.id), {
+          activities: next,
+          completedKm: km,
+          remainingKm,
+          isFinished,
+          completion_status: isFinished ? 'FINISHED' : 'IN_PROGRESS',
+          updated_at: nowIso
+        }, { merge: true });
+
+        try {
+          await setDoc(doc(db, LEADERBOARD, current.id), {
+            participant_id: current.id,
+            uid: auth.currentUser.uid,
+            participant_name: current.name,
+            bib_number: current.bib,
+            gender: current.gender || 'F',
+            completedKm: km,
+            status: 'aktif',
+            updated_at: nowIso
+          }, { merge: true });
+        } catch (lbErr) {
+          console.warn('Leaderboard sync warning:', lbErr);
+        }
+
+        current.activities = next;
+        current.km = km;
+        renderMember();
+        closeModal();
+        toast('Jejak langkahmu berhasil diukir! Bintangmu semakin terang ✨');
+
+        if (prevKm < 5 && km >= 5) {
+          setTimeout(() => showCongratsModal(current), 450);
+        }
+      } catch (err) {
+        const msg = err?.code === 'permission-denied'
+          ? 'Izin penyimpanan Firestore ditolak (Missing or insufficient permissions). Pastikan aturan Firestore & UID akun sudah sesuai.'
+          : (err?.message || 'Terjadi kesalahan');
+        toast('Gagal menyimpan jejak lari: ' + msg, true);
+      } finally {
+        submitting = false;
+        $('activitySaveBtn').disabled = false;
+      }
+    });
+
+    $('nameForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      if (!current || !auth.currentUser) return;
+      const newName = $('editProfileName').value.trim();
+      if (newName.length < 2) {
+        return toast('Nama pelari minimal 2 karakter.', true);
+      }
+      const btn = $('changeNameBtn');
+      btn.disabled = true;
+      try {
+        const nowIso = new Date().toISOString();
+        await setDoc(doc(db, COLLECTION, current.id), {
+          participant_id: current.id,
+          uid: auth.currentUser.uid,
+          participant_name: newName,
+          name: newName,
+          updated_at: nowIso
+        }, { merge: true });
+
+        try {
+          await setDoc(doc(db, LEADERBOARD, current.id), {
+            participant_id: current.id,
+            uid: auth.currentUser.uid,
+            participant_name: newName,
+            updated_at: nowIso
+          }, { merge: true });
+        } catch (lbErr) {
+          console.warn('Leaderboard name sync warning:', lbErr);
+        }
+
+        current.name = newName;
+        renderMember();
+        toast('Nama pelari berhasil diperbarui! ✨');
+      } catch (err) {
+        toast('Gagal memperbarui nama: ' + (err?.message || 'Terjadi kesalahan'), true);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    $('passwordForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const p = $('newPassword').value;
+      const c = $('confirmPassword').value;
+      if (p.length < 6) return toast('Kata sandi minimal 6 karakter.', true);
+      if (p !== c) return toast('Konfirmasi kata sandi tidak sama.', true);
+      try {
+        await updatePassword(auth.currentUser, p);
+        $('passwordForm').reset();
+        toast('Kata sandi bintang berhasil diperbarui.');
+      } catch (err) {
+        toast(err.code === 'auth/requires-recent-login' ? 'Silakan keluar lalu masuk kembali sebelum mengganti kata sandi.' : err.message, true);
+      }
+    });
+
+    // ==================== ADMIN DATA & ACTIONS ====================
+    async function loadAdminData() {
+      stopListeners();
+      try {
+        const snap = await getDocs(collection(db, COLLECTION));
+        const fbRunners = snap.docs.map(x => mapRunner(x.id, x.data()));
+        runnerCache = mergeWithDummy33(fbRunners);
+        renderAdmin();
+      } catch (err) {
+        runnerCache = mergeWithDummy33([]);
+        renderAdmin();
+      }
+    }
+
+    $('seedDummyBtn').onclick = () => {
+      dummyStore = JSON.parse(JSON.stringify(DUMMY_33_SPEC));
+      saveDummyStore(dummyStore);
+      loadAdminData();
+      toast('Data konstelasi pelari berhasil dipulihkan! ✨');
+    };
+
+    function renderAdmin() {
+      const cewekCount = runnerCache.filter(r => r.gender === 'F').length;
+      const cowokCount = runnerCache.filter(r => r.gender === 'M').length;
+      $('adminCount').textContent = `${runnerCache.length} peserta (${cewekCount} Cewek · ${cowokCount} Cowok)`;
+
+      $('adminRunnerBody').innerHTML = runnerCache.length
+        ? [...runnerCache].sort((a, b) => a.id.localeCompare(b.id)).map(r => `
+          <tr>
+            <td class="font-bold">${esc(r.name)}</td>
+            <td>${esc(r.id)}<br><span class="muted text-xs">${esc(r.bib)}</span></td>
+            <td>${r.gender === 'F' ? '♀ Cewek' : '♂ Cowok'}</td>
+            <td class="font-bold text-amber-200">${r.km.toFixed(2)} / 5 KM</td>
+            <td><span class="pill">${esc(r.status.toUpperCase())}</span></td>
+            <td>
+              <div class="flex gap-2 text-xs">
+                <button class="text-pink-200 underline" data-edit="${esc(r.id)}">Edit</button>
+                <button class="text-amber-200 underline" data-toggle="${esc(r.id)}">${r.status.toLowerCase() === 'aktif' ? 'Nonaktifkan' : 'Aktifkan'}</button>
+                <button class="text-rose-300 underline" data-delete="${esc(r.id)}">Hapus</button>
+              </div>
+            </td>
+          </tr>
+        `).join('')
+        : '<tr><td colspan="6" class="muted">Belum ada peserta STARLIGHT WISH.</td></tr>';
+    }
+
+    $('adminRunnerBody').addEventListener('click', async e => {
+      const edit = e.target.closest('[data-edit]')?.dataset.edit;
+      const toggle = e.target.closest('[data-toggle]')?.dataset.toggle;
+      const del = e.target.closest('[data-delete]')?.dataset.delete;
+
+      if (edit) {
+        const r = runnerCache.find(x => x.id === edit);
+        $('runnerName').value = r.name;
+        $('runnerId').value = r.id;
+        $('runnerId').disabled = true;
+        $('runnerBib').value = r.bib;
+        $('runnerGender').value = r.gender || 'F';
+        $('runnerEditId').value = r.id;
+        $('runnerPassword').value = '';
+        $('saveRunnerBtn').textContent = 'SIMPAN PERUBAHAN';
+        $('cancelEditBtn').classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      if (toggle) {
+        const r = runnerCache.find(x => x.id === toggle);
+        const nextStatus = r.status.toLowerCase() === 'aktif' ? 'nonaktif' : 'aktif';
+        if (r.isRegisteredPreset) {
+          const idx = dummyStore.findIndex(x => x.id === toggle);
+          if (idx >= 0) { dummyStore[idx].status = nextStatus; saveDummyStore(dummyStore); }
+          toast('Status pelari diperbarui.');
+          await loadAdminData();
+          return;
+        }
+        try {
+          await updateDoc(doc(db, COLLECTION, toggle), { status: nextStatus, updated_at: new Date().toISOString() });
+          await setDoc(doc(db, LEADERBOARD, toggle), { status: nextStatus }, { merge: true });
+          toast('Status pelari diperbarui.');
+          await loadAdminData();
+        } catch (err) { toast(err.message, true); }
+      }
+
+      if (del) {
+        const r = runnerCache.find(x => x.id === del);
+        if (r?.isRegisteredPreset) {
+          dummyStore = dummyStore.filter(x => x.id !== del);
+          saveDummyStore(dummyStore);
+          toast('Pelari dihapus dari daftar.');
+          await loadAdminData();
+          return;
+        }
+        try {
+          await deleteDoc(doc(db, COLLECTION, del));
+          await deleteDoc(doc(db, LEADERBOARD, del));
+          toast('Data pelari dihapus.');
+          await loadAdminData();
+        } catch (err) { toast(err.message, true); }
+      }
+    });
+
+    function resetRunnerForm() {
+      $('runnerForm').reset();
+      $('runnerEditId').value = '';
+      $('runnerId').disabled = false;
+      $('saveRunnerBtn').textContent = 'SIMPAN PELARI ✦';
+      $('cancelEditBtn').classList.add('hidden');
+    }
+    $('cancelEditBtn').onclick = resetRunnerForm;
+
+    $('runnerForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const name = $('runnerName').value.trim();
+      const id = $('runnerId').value.trim().toUpperCase();
+      const bib = $('runnerBib').value.trim().toUpperCase();
+      const gender = $('runnerGender').value;
+      const password = $('runnerPassword').value;
+      const editId = $('runnerEditId').value;
+      const btn = $('saveRunnerBtn');
+
+      if (!/^[A-Z0-9_-]{2,30}$/.test(id)) {
+        return toast('User ID hanya boleh huruf, angka, - atau _ (2–30 karakter).', true);
+      }
+
+      btn.disabled = true;
+      try {
+        if (editId) {
+          await updateDoc(doc(db, COLLECTION, editId), { participant_name: name, name, bib_number: bib, bib, gender, updated_at: new Date().toISOString() });
+          await setDoc(doc(db, LEADERBOARD, editId), { participant_name: name, bib_number: bib, gender }, { merge: true });
+          toast('Data peserta diperbarui.');
+        } else {
+          if (password.length < 6) throw new Error('Password awal minimal 6 karakter.');
+          const ref = doc(db, COLLECTION, id);
+          if ((await getDoc(ref)).exists()) throw new Error('User ID sudah terdaftar di STARLIGHT WISH.');
+          const secondaryApp = initializeApp(firebaseConfig, 'starlight-create-' + Date.now());
+          try {
+            const secondaryAuth = getAuth(secondaryApp);
+            let cred;
+            try {
+              cred = await createUserWithEmailAndPassword(secondaryAuth, emailFor(id), password);
+            } catch (authErr) {
+              if (authErr.code !== 'auth/email-already-in-use') throw authErr;
+              cred = await signInWithEmailAndPassword(secondaryAuth, emailFor(id), password);
+            }
+            await setDoc(ref, {
+              participant_id: id,
+              uid: cred.user.uid,
+              email: cred.user.email,
+              participant_name: name,
+              name,
+              bib_number: bib,
+              bib,
+              gender,
+              challenge_type: 5,
+              target_distance: 5,
+              completedKm: 0,
+              approved_distance: 0,
+              finishDistance: 0,
+              remainingKm: 5,
+              isFinished: false,
+              completion_status: 'IN_PROGRESS',
+              status: 'aktif',
+              activities: [],
+              created_at: serverTimestamp(),
+              updated_at: new Date().toISOString()
+            });
+            await setDoc(doc(db, LEADERBOARD, id), {
+              participant_id: id,
+              uid: cred.user.uid,
+              participant_name: name,
+              bib_number: bib,
+              gender,
+              completedKm: 0,
+              status: 'aktif',
+              updated_at: new Date().toISOString()
+            });
+            await signOut(secondaryAuth);
+          } finally {
+            await deleteApp(secondaryApp);
+          }
+          toast('Peserta dan akun Firebase berhasil dibuat.');
+        }
+        resetRunnerForm();
+        await loadAdminData();
+      } catch (err) {
+        toast(err.message || 'Gagal menyimpan peserta.', true);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    function csvCell(v) {
+      const s = String(v ?? '');
+      return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    }
+
+    $('exportCsvBtn').onclick = () => {
+      const rows = [
+        ['user_id', 'nama', 'bib', 'gender', 'tantangan_km', 'jarak_km', 'status'],
+        ...runnerCache.map(r => [r.id, r.name, r.bib, r.gender, 5, r.km.toFixed(2), r.status])
+      ];
+      const blob = new Blob(['\ufeff' + rows.map(row => row.map(csvCell).join(',')).join('\n')], { type: 'text/csv;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'starlight_wish_33_peserta.csv';
+      a.click();
+      URL.revokeObjectURL(a.href);
+    };
+
+    $('importCsvBtn').onclick = () => $('csvFile').click();
+    $('csvFile').addEventListener('change', async e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const lines = (await file.text()).split(/\r?\n/).filter(x => x.trim());
+        if (lines.length < 2) throw new Error('CSV tidak berisi data.');
+        const parse = line => {
+          const out = []; let v = '', q = false;
+          for (let i = 0; i < line.length; i++) {
+            const c = line[i];
+            if (c === '"' && q && line[i + 1] === '"') { v += '"'; i++; }
+            else if (c === '"') q = !q;
+            else if (c === ',' && !q) { out.push(v.trim()); v = ''; }
+            else v += c;
+          }
+          out.push(v.trim());
+          return out;
+        };
+        const h = parse(lines[0]).map(x => x.toLowerCase());
+        const ix = (...keys) => h.findIndex(x => keys.includes(x));
+        let count = 0;
+        for (let i = 1; i < lines.length; i++) {
+          const c = parse(lines[i]);
+          const id = (c[ix('user_id', 'userid', 'id')] || '').toUpperCase();
+          const name = c[ix('nama', 'name', 'participant_name')] || '';
+          const bib = (c[ix('bib', 'bib_number', 'nomor_bib')] || id).toUpperCase();
+          const gender = (c[ix('gender', 'jenis_kelamin')] || 'F').toUpperCase() === 'M' ? 'M' : 'F';
+          if (!id || !name) continue;
+          const idx = dummyStore.findIndex(r => r.id === id);
+          if (idx >= 0) {
+            dummyStore[idx].name = name;
+            dummyStore[idx].bib = bib;
+            dummyStore[idx].gender = gender;
+          } else {
+            dummyStore.push({ id, name, bib, gender, km: 0, status: 'aktif', isRegisteredPreset: true, activities: [] });
+          }
+          count++;
+        }
+        saveDummyStore(dummyStore);
+        await loadAdminData();
+        toast(`${count} baris CSV diproses.`);
+      } catch (err) {
+        toast('Import gagal: ' + err.message, true);
+      } finally {
+        $('csvFile').value = '';
+      }
+    });
+
+    if (auth.currentUser) {
+      signOut(auth).catch(() => {});
+    }
+  </script>
+</body>
+</html>
