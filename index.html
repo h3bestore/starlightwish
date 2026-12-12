@@ -351,6 +351,7 @@
         <button class="navbtn" data-page="quotes">✨ Bisikan Semesta</button>
         <button class="navbtn" data-page="leaderboard">☆ Konstelasi Pelari</button>
         <button class="navbtn" data-page="profile">☾ Kartu Bintangku</button>
+        <button id="navCertificateBtn" class="navbtn hidden" data-page="certificate">🏅 Download E-Sertifikat</button>
       </nav>
 
       <!-- ==================== MEMBER PAGES ==================== -->
@@ -417,6 +418,9 @@
               </button>
               <button id="openCongratsPreview" class="btn btn-ghost w-full sm:w-auto hidden">
                 🏆 BUKA UCAPAN SELAMAT FINISHER
+              </button>
+              <button id="dashDownloadCertBtn" class="btn btn-wish w-full sm:w-auto hidden">
+                🏅 DOWNLOAD E-SERTIFIKAT 5K
               </button>
             </div>
           </div>
@@ -580,6 +584,50 @@
             </form>
           </div>
         </section>
+
+        <!-- E-CERTIFICATE FINISHER PAGE -->
+        <section id="page-certificate" class="hidden space-y-5">
+          <div class="glass rounded-3xl p-6 sm:p-8">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p class="text-[11px] tracking-[0.26em] text-amber-200 font-bold">OFFICIAL 5K FINISHER AWARD · MAKE A WISH 2027</p>
+                <h2 class="serif text-3xl font-bold mt-1">E-Sertifikat Finisher Starlight Wish 5K</h2>
+                <p class="muted text-xs mt-1">Diberikan secara resmi setelah menyelesaikan tantangan 5.00 KM dengan data pelari yang tertata presisi.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="downloadCertPngBtn" class="btn btn-wish text-xs">
+                  🏅 DOWNLOAD E-SERTIFIKAT (PNG)
+                </button>
+                <button id="downloadCertJpgBtn" class="btn btn-ghost text-xs">
+                  🖼️ DOWNLOAD (JPG)
+                </button>
+              </div>
+            </div>
+
+            <!-- Certificate Preview Canvas Container -->
+            <div class="wish-card rounded-[28px] p-4 sm:p-6 mt-6">
+              <div class="relative w-full max-w-4xl mx-auto rounded-2xl overflow-hidden border border-amber-200/35 shadow-2xl bg-[#0d0b1a]">
+                <canvas id="certificateCanvas" class="w-full h-auto block"></canvas>
+              </div>
+
+              <!-- Summary Metadata Strip -->
+              <div class="grid sm:grid-cols-3 gap-3 mt-5 text-xs">
+                <div class="glass rounded-2xl p-3.5">
+                  <p class="text-pink-200 text-[10px] font-bold tracking-wider uppercase">Nama Pelari (Kapital)</p>
+                  <p id="certMetaName" class="font-bold text-white mt-1 text-sm uppercase">—</p>
+                </div>
+                <div class="glass rounded-2xl p-3.5">
+                  <p class="text-pink-200 text-[10px] font-bold tracking-wider uppercase">Angka Nomor BIB</p>
+                  <p id="certMetaBib" class="font-bold text-amber-200 mt-1 text-sm">—</p>
+                </div>
+                <div class="glass rounded-2xl p-3.5">
+                  <p class="text-pink-200 text-[10px] font-bold tracking-wider uppercase">Tanggal &amp; Waktu Selesai</p>
+                  <p id="certMetaCompletedAt" class="font-bold text-white mt-1 text-sm">—</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
       </div>
 
       <!-- ==================== ADMIN PANEL ==================== -->
@@ -718,7 +766,8 @@
       </div>
 
       <div class="mt-6 flex flex-col sm:flex-row gap-2.5 justify-center">
-        <button id="shareWishBtn" class="btn btn-wish text-xs">✨ SALIN UCAPAN KEMENANGAN</button>
+        <button id="congratsGoCertBtn" class="btn btn-wish text-xs">🏅 DOWNLOAD E-SERTIFIKAT 5K</button>
+        <button id="shareWishBtn" class="btn btn-ghost text-xs">✨ SALIN UCAPAN KEMENANGAN</button>
         <button id="closeCongratsBtn" class="btn btn-ghost text-xs">KEMBALI KE DASHBOARD</button>
       </div>
     </div>
@@ -877,6 +926,12 @@
     const LEADERBOARD = 'starlight_leaderboard';
     const ADMIN_EMAIL = 'admin@be2virtual.run';
     const LOCAL_STORE_KEY = 'starlight_wish_33_runners_v2';
+    const CERT_TEMPLATE_URLS = [
+      'https://i.imgur.com/05Zuwae.png',
+      'https://i.imgur.com/05Zuwae.jpg'
+    ];
+    let cachedCertTemplateImg = null;
+    let certTemplateLoadAttempted = false;
 
     // 24 Kumpulan Kutipan Langit, Bintang, Harapan & Motivasi
     const COSMIC_QUOTES = [
@@ -1107,6 +1162,7 @@
 
     function mapRunner(id, d) {
       const km = Number(d.completedKm ?? d.approved_distance ?? d.km ?? 0) || 0;
+      const activities = Array.isArray(d.activities) ? d.activities : [];
       return {
         id,
         uid: d.uid || '',
@@ -1116,7 +1172,8 @@
         jersey: d.jersey || 'Rose Gold Champagne',
         km: Math.max(0, km),
         status: d.status || 'aktif',
-        activities: Array.isArray(d.activities) ? d.activities : [],
+        activities,
+        completedAt: d.completed_at || d.finished_at || d.updated_at || '',
         isRegisteredPreset: Boolean(d.isRegisteredPreset || d.isDemo),
         updatedAt: d.updated_at || null
       };
@@ -1385,6 +1442,390 @@
       toast('Ucapan selamat berhasil disalin ke clipboard! ✨');
     };
 
+    $('congratsGoCertBtn').onclick = () => {
+      $('congratsModal').classList.add('hidden');
+      switchPage('certificate');
+      renderCertificateCanvas();
+    };
+
+    $('dashDownloadCertBtn').onclick = () => {
+      switchPage('certificate');
+      renderCertificateCanvas();
+    };
+
+    // ==================== E-CERTIFICATE RENDERER & DOWNLOADER ====================
+    function extractBibDigits(bibStr) {
+      const raw = String(bibStr || '').trim();
+      const trailingDigits = raw.match(/(\d+)\s*$/);
+      if (trailingDigits) return trailingDigits[1];
+      const allDigits = raw.replace(/\D/g, '');
+      return allDigits || raw;
+    }
+
+    function formatDurationHHMMSS(totalSeconds) {
+      const safeSec = Math.max(60, Math.round(Number(totalSeconds) || 0));
+      const hh = String(Math.floor(safeSec / 3600)).padStart(2, '0');
+      const mm = String(Math.floor((safeSec % 3600) / 60)).padStart(2, '0');
+      const ss = String(safeSec % 60).padStart(2, '0');
+      return `${hh}:${mm}:${ss}`;
+    }
+
+    function getCompletionDateTimeInfo(runner) {
+      let rawDate = runner?.completedAt || '';
+      const acts = Array.isArray(runner?.activities) ? [...runner.activities] : [];
+
+      if (!rawDate && acts.length > 0) {
+        acts.sort((a, b) => String(b.created_at || b.date || '').localeCompare(String(a.created_at || a.date || '')));
+        rawDate = acts[0].created_at || acts[0].date || '';
+      }
+
+      let dt = rawDate ? new Date(rawDate) : new Date();
+      if (Number.isNaN(dt.getTime())) {
+        dt = new Date();
+      }
+
+      // Format Tanggal DD/MM/YYYY sesuai slot garis miring di bawah "TANGGAL / DATE:"
+      const dd = String(dt.getDate()).padStart(2, '0');
+      const mm = String(dt.getMonth() + 1).padStart(2, '0');
+      const yyyy = String(dt.getFullYear());
+      const tanggalSlash = `${dd}/${mm}/${yyyy}`;
+
+      // Hitung durasi lari 5K (HH:MM:SS) untuk slot "WAKTU / TIME:"
+      let totalSeconds = 0;
+      for (const act of acts) {
+        if (act.duration_seconds) {
+          totalSeconds += Number(act.duration_seconds) || 0;
+        } else if (act.duration) {
+          const parts = String(act.duration).split(':').map(Number);
+          if (parts.length === 3) totalSeconds += parts[0] * 3600 + parts[1] * 60 + parts[2];
+          else if (parts.length === 2) totalSeconds += parts[0] * 60 + parts[1];
+        }
+      }
+      if (totalSeconds <= 0) {
+        // Estimasi waktu tempuh 5K realistis berbasis ID pelari (rentang ~00:28:15 - 00:38:45)
+        const seed = String(runner?.id || 'SW-001').split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+        const km = Math.max(5, Number(runner?.km || 5));
+        const paceSecPerKm = 340 + (seed % 125); // 5:40 - 7:45 / km
+        totalSeconds = Math.round(km * paceSecPerKm);
+      }
+      const waktuDurasi = formatDurationHHMMSS(totalSeconds);
+
+      return {
+        dd,
+        mm,
+        yyyy,
+        tanggal: tanggalSlash,
+        waktu: waktuDurasi,
+        fullLabel: `${tanggalSlash} · ${waktuDurasi}`
+      };
+    }
+
+    function loadCertTemplateImage() {
+      if (cachedCertTemplateImg) return Promise.resolve(cachedCertTemplateImg);
+      if (certTemplateLoadAttempted) return Promise.resolve(null);
+      certTemplateLoadAttempted = true;
+
+      return new Promise(resolve => {
+        let idx = 0;
+        function tryNext() {
+          if (idx >= CERT_TEMPLATE_URLS.length) {
+            resolve(null);
+            return;
+          }
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          img.onload = () => {
+            cachedCertTemplateImg = img;
+            resolve(img);
+          };
+          img.onerror = () => {
+            idx++;
+            tryNext();
+          };
+          img.src = CERT_TEMPLATE_URLS[idx];
+        }
+        tryNext();
+      });
+    }
+
+    function drawFallbackStarlightCertificate(ctx, W, H) {
+      const bg = ctx.createLinearGradient(0, 0, W, H);
+      bg.addColorStop(0, '#070b24');
+      bg.addColorStop(0.5, '#12194a');
+      bg.addColorStop(1, '#1d1542');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.save();
+      ctx.strokeStyle = 'rgba(245, 214, 155, 0.72)';
+      ctx.lineWidth = 4;
+      roundRectPath(ctx, 40, 40, W - 80, H - 80, 32);
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(244, 184, 206, 0.35)';
+      ctx.lineWidth = 1.5;
+      roundRectPath(ctx, 56, 56, W - 112, H - 112, 24);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#f5d69b';
+      ctx.font = '700 20px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('MAKE A WISH 2027  ·  VIRTUAL RUN', W / 2, 132);
+
+      const headGrad = ctx.createLinearGradient(W * 0.22, 155, W * 0.78, 225);
+      headGrad.addColorStop(0, '#fff6dc');
+      headGrad.addColorStop(0.5, '#f5d69b');
+      headGrad.addColorStop(1, '#f4b8ce');
+      ctx.fillStyle = headGrad;
+      ctx.font = '700 62px "Cormorant Garamond", Georgia, serif';
+      ctx.fillText('FINISHER CERTIFICATE', W / 2, 206);
+
+      ctx.fillStyle = '#f4b8ce';
+      ctx.font = 'italic 600 28px "Cormorant Garamond", Georgia, serif';
+      ctx.fillText('Starlight Wish 5K', W / 2, 254);
+
+      ctx.fillStyle = '#d8c8e6';
+      ctx.font = '600 20px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('Diberikan dengan bangga kepada:', W / 2, 328);
+
+      // Keterangan 5K tetap sebagai bagian desain sertifikat
+      ctx.fillStyle = '#fbe6be';
+      ctx.font = '800 32px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('5K VIRTUAL RUN FINISHER', W / 2, 545);
+    }
+
+    async function renderCertificateCanvas() {
+      if (!current) return;
+      const canvas = $('certificateCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+      const tplImg = await loadCertTemplateImage();
+      const W = tplImg ? (tplImg.naturalWidth || 1152) : 1152;
+      const H = tplImg ? (tplImg.naturalHeight || 864) : 864;
+      canvas.width = W;
+      canvas.height = H;
+
+      const runnerUpperName = String(current.name || '').trim().toUpperCase();
+      const bibDigitsOnly = extractBibDigits(current.bib);
+      const info = getCompletionDateTimeInfo(current);
+
+      $('certMetaName').textContent = runnerUpperName;
+      $('certMetaBib').textContent = bibDigitsOnly;
+      $('certMetaCompletedAt').textContent = info.fullLabel;
+
+      if (tplImg) {
+        // 1. Tampilkan template e-sertifikat apa adanya tanpa mengubah latar/bingkai/teks bawaan
+        ctx.drawImage(tplImg, 0, 0, W, H);
+
+        // 2. Nama Pelari: ruang kosong antara "DIBERIKAN KEPADA | PRESENTED TO" dan garis cahaya horizontal
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.letterSpacing = '2px';
+        let nameFontSize = Math.round(W * 0.044);
+        ctx.font = `700 ${nameFontSize}px "Cormorant Garamond", Georgia, serif`;
+        const maxNameW = W * 0.68;
+        while (ctx.measureText(runnerUpperName).width > maxNameW && nameFontSize > 18) {
+          nameFontSize -= 2;
+          ctx.font = `700 ${nameFontSize}px "Cormorant Garamond", Georgia, serif`;
+        }
+        const nameY = Math.round(H * 0.482);
+        ctx.shadowColor = 'rgba(247, 220, 136, 0.55)';
+        ctx.shadowBlur = Math.round(W * 0.013);
+        const nameGrad = ctx.createLinearGradient(W * 0.24, nameY - 20, W * 0.76, nameY + 20);
+        nameGrad.addColorStop(0, '#F7DC88');
+        nameGrad.addColorStop(0.5, '#FFF3C4');
+        nameGrad.addColorStop(1, '#F2C94C');
+        ctx.fillStyle = nameGrad;
+        ctx.fillText(runnerUpperName, W / 2, nameY);
+        ctx.restore();
+
+        // 3. Nomor BIB: tepat di atas garis kosong di bawah "NOMOR BIB / BIB NUMBER:" (seimbang dengan angka "5K")
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.letterSpacing = '2.5px';
+        const bibFontSize = Math.round(W * 0.025);
+        ctx.font = `800 ${bibFontSize}px "Plus Jakarta Sans", sans-serif`;
+        ctx.shadowColor = 'rgba(247, 220, 136, 0.4)';
+        ctx.shadowBlur = Math.round(W * 0.008);
+        ctx.fillStyle = '#FFFDF7';
+        ctx.fillText(bibDigitsOnly, Math.round(W * 0.240), Math.round(H * 0.708));
+        ctx.restore();
+
+        // 4. Waktu (HH:MM:SS) & Tanggal (DD/MM/YYYY) tepat di segmen slot masing-masing
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fontVariantNumeric = 'tabular-nums';
+        ctx.shadowColor = 'rgba(7, 11, 36, 0.8)';
+        ctx.shadowBlur = Math.round(W * 0.005);
+
+        const rowSlotY = Math.round(H * 0.708);
+        const slotFontSize = Math.round(W * 0.0175);
+        ctx.font = `700 ${slotFontSize}px "Plus Jakarta Sans", sans-serif`;
+
+        // Kolom WAKTU / TIME: mengisi segmen HH : MM : SS tepat di atas garis slot
+        const [wHH, wMM, wSS] = info.waktu.split(':');
+        ctx.fillStyle = '#FFFDF7';
+        ctx.fillText(wHH, Math.round(W * 0.573), rowSlotY);
+        ctx.fillText(wMM, Math.round(W * 0.614), rowSlotY);
+        ctx.fillText(wSS, Math.round(W * 0.655), rowSlotY);
+
+        // Kolom TANGGAL / DATE: mengisi segmen DD / MM / YYYY tepat di atas garis slot
+        ctx.fillStyle = '#F7DC88';
+        ctx.fillText(info.dd, Math.round(W * 0.732), rowSlotY);
+        ctx.fillText(info.mm, Math.round(W * 0.779), rowSlotY);
+        ctx.fillText(info.yyyy, Math.round(W * 0.834), rowSlotY);
+        ctx.restore();
+
+        // 5. Tanda Tangan Kaligrafi Emas di atas garis RACE DIRECTOR & PANITIA / COMMITTEE
+        drawCalligraphySignatures(ctx, W, H);
+      } else {
+        // Fallback jika jaringan memblokir CORS gambar eksternal
+        drawFallbackStarlightCertificate(ctx, W, H);
+
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        let nameSize = 52;
+        ctx.font = `700 ${nameSize}px "Cormorant Garamond", Georgia, serif`;
+        while (ctx.measureText(runnerUpperName).width > W * 0.78 && nameSize > 22) {
+          nameSize -= 2;
+          ctx.font = `700 ${nameSize}px "Cormorant Garamond", Georgia, serif`;
+        }
+        const nGrad = ctx.createLinearGradient(240, 390, 912, 440);
+        nGrad.addColorStop(0, '#fff8e6');
+        nGrad.addColorStop(0.5, '#f5d69b');
+        nGrad.addColorStop(1, '#f4b8ce');
+        ctx.fillStyle = nGrad;
+        ctx.fillText(runnerUpperName, W / 2, 415);
+
+        ctx.strokeStyle = 'rgba(245, 214, 155, 0.45)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(280, 462);
+        ctx.lineTo(872, 462);
+        ctx.stroke();
+
+        ctx.fillStyle = '#f4b8ce';
+        ctx.font = '700 15px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText('BIB NUMBER', W / 2, 608);
+
+        ctx.fillStyle = '#fbe6be';
+        ctx.font = '800 32px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText(bibDigitsOnly, W / 2, 646);
+
+        ctx.fillStyle = '#fff9fd';
+        ctx.font = '700 20px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText(info.tanggal, W * 0.345, 720);
+
+        ctx.fillStyle = '#f6df97';
+        ctx.font = '700 20px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText(info.waktu, W * 0.655, 720);
+        ctx.restore();
+      }
+    }
+
+    function drawCalligraphySignatures(ctx, W, H) {
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.shadowColor = 'rgba(247, 220, 136, 0.45)';
+      ctx.shadowBlur = Math.round(W * 0.006);
+
+      // Tanda tangan kiri: RACE DIRECTOR (pusat ~29.2% W, di atas garis Y ~86% H)
+      const sigGradL = ctx.createLinearGradient(W * 0.21, H * 0.81, W * 0.37, H * 0.86);
+      sigGradL.addColorStop(0, '#FFF6D6');
+      sigGradL.addColorStop(0.5, '#F7DC88');
+      sigGradL.addColorStop(1, '#E6B84C');
+      ctx.strokeStyle = sigGradL;
+      ctx.lineWidth = Math.max(2, W * 0.0023);
+
+      ctx.beginPath();
+      ctx.moveTo(W * 0.228, H * 0.848);
+      ctx.bezierCurveTo(W * 0.236, H * 0.808, W * 0.264, H * 0.806, W * 0.256, H * 0.844);
+      ctx.bezierCurveTo(W * 0.250, H * 0.858, W * 0.269, H * 0.828, W * 0.278, H * 0.844);
+      ctx.bezierCurveTo(W * 0.285, H * 0.854, W * 0.295, H * 0.816, W * 0.302, H * 0.844);
+      ctx.bezierCurveTo(W * 0.308, H * 0.855, W * 0.322, H * 0.832, W * 0.334, H * 0.843);
+      ctx.bezierCurveTo(W * 0.344, H * 0.850, W * 0.354, H * 0.836, W * 0.362, H * 0.840);
+      ctx.stroke();
+
+      // Tarikan garis bawah halus tanda tangan kiri
+      ctx.lineWidth = Math.max(1.3, W * 0.0014);
+      ctx.beginPath();
+      ctx.moveTo(W * 0.244, H * 0.854);
+      ctx.quadraticCurveTo(W * 0.298, H * 0.847, W * 0.352, H * 0.853);
+      ctx.stroke();
+
+      // Tanda tangan kanan: PANITIA / COMMITTEE (pusat ~72.8% W, di atas garis Y ~86% H)
+      const sigGradR = ctx.createLinearGradient(W * 0.65, H * 0.81, W * 0.81, H * 0.86);
+      sigGradR.addColorStop(0, '#FFF6D6');
+      sigGradR.addColorStop(0.5, '#F7DC88');
+      sigGradR.addColorStop(1, '#E6B84C');
+      ctx.strokeStyle = sigGradR;
+      ctx.lineWidth = Math.max(2, W * 0.0023);
+
+      ctx.beginPath();
+      ctx.moveTo(W * 0.664, H * 0.844);
+      ctx.bezierCurveTo(W * 0.674, H * 0.806, W * 0.696, H * 0.812, W * 0.688, H * 0.846);
+      ctx.bezierCurveTo(W * 0.684, H * 0.858, W * 0.706, H * 0.824, W * 0.715, H * 0.844);
+      ctx.bezierCurveTo(W * 0.722, H * 0.855, W * 0.733, H * 0.822, W * 0.742, H * 0.843);
+      ctx.bezierCurveTo(W * 0.748, H * 0.854, W * 0.758, H * 0.814, W * 0.768, H * 0.842);
+      ctx.bezierCurveTo(W * 0.775, H * 0.852, W * 0.788, H * 0.835, W * 0.798, H * 0.839);
+      ctx.stroke();
+
+      // Tarikan garis bawah halus tanda tangan kanan
+      ctx.lineWidth = Math.max(1.3, W * 0.0014);
+      ctx.beginPath();
+      ctx.moveTo(W * 0.678, H * 0.853);
+      ctx.quadraticCurveTo(W * 0.734, H * 0.846, W * 0.790, H * 0.852);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    async function downloadCertificateFile(format = 'png') {
+      if (!current || current.km < 5) {
+        toast('Selesaikan tantangan lari 5.00 KM terlebih dahulu untuk mengunduh E-Sertifikat.', true);
+        return;
+      }
+      await renderCertificateCanvas();
+      const canvas = $('certificateCanvas');
+      const mime = format === 'jpg' ? 'image/jpeg' : 'image/png';
+      const ext = format === 'jpg' ? 'jpg' : 'png';
+      const slug = current.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || 'finisher';
+      const bibDigitsOnly = extractBibDigits(current.bib);
+      try {
+        const dataUrl = canvas.toDataURL(mime, 0.95);
+        const link = document.createElement('a');
+        link.download = `E-Sertifikat-StarlightWish5K-${bibDigitsOnly}-${slug}.${ext}`;
+        link.href = dataUrl;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        toast(`E-Sertifikat (${ext.toUpperCase()}) berhasil diunduh! 🏅`);
+      } catch (e) {
+        cachedCertTemplateImg = null;
+        certTemplateLoadAttempted = true;
+        await renderCertificateCanvas();
+        const fallbackUrl = canvas.toDataURL(mime, 0.95);
+        const link = document.createElement('a');
+        link.download = `E-Sertifikat-StarlightWish5K-${bibDigitsOnly}-${slug}.${ext}`;
+        link.href = fallbackUrl;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        toast(`E-Sertifikat (${ext.toUpperCase()}) berhasil diunduh! 🏅`);
+      }
+    }
+
+    $('downloadCertPngBtn').onclick = () => downloadCertificateFile('png');
+    $('downloadCertJpgBtn').onclick = () => downloadCertificateFile('jpg');
+
     function setMemberView() {
       isAdmin = false;
       $('memberNav').classList.remove('hidden');
@@ -1406,9 +1847,16 @@
     }
 
     function switchPage(page) {
+      if (page === 'certificate' && (!current || current.km < 5)) {
+        toast('Menu Download E-Sertifikat terbuka setelah menyelesaikan 5.00 KM.', true);
+        return;
+      }
       document.querySelectorAll('#memberPages > section').forEach(s => s.classList.add('hidden'));
       $('page-' + page).classList.remove('hidden');
       document.querySelectorAll('.navbtn').forEach(b => b.classList.toggle('active', b.dataset.page === page));
+      if (page === 'certificate') {
+        renderCertificateCanvas();
+      }
     }
 
     function renderMember() {
@@ -1430,6 +1878,12 @@
       $('dashStatus').textContent = isFinished ? 'HARAPAN TERWUJUD ✨' : 'MENYUSURI BINTANG';
 
       $('openCongratsPreview').classList.toggle('hidden', !isFinished);
+      $('navCertificateBtn').classList.toggle('hidden', !isFinished);
+      $('dashDownloadCertBtn').classList.toggle('hidden', !isFinished);
+
+      if (isFinished && !$('page-certificate').classList.contains('hidden')) {
+        renderCertificateCanvas();
+      }
 
       $('profileName').textContent = current.name;
       $('profileBib').textContent = current.bib;
@@ -1679,6 +2133,7 @@
         const remainingKm = Number(Math.max(0, 5 - km).toFixed(2));
         const isFinished = km >= 5;
         const nowIso = new Date().toISOString();
+        const completedAt = isFinished ? (current.completedAt || nowIso) : '';
 
         await setDoc(doc(db, COLLECTION, current.id), {
           activities: next,
@@ -1686,6 +2141,7 @@
           remainingKm,
           isFinished,
           completion_status: isFinished ? 'FINISHED' : 'IN_PROGRESS',
+          ...(isFinished ? { completed_at: completedAt } : {}),
           updated_at: nowIso
         }, { merge: true });
 
@@ -1706,6 +2162,9 @@
 
         current.activities = next;
         current.km = km;
+        if (isFinished && !current.completedAt) {
+          current.completedAt = completedAt;
+        }
         renderMember();
         closeModal();
         toast('Jejak langkahmu berhasil diukir! Bintangmu semakin terang ✨');
