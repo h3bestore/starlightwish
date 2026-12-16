@@ -2096,59 +2096,106 @@
 
     $('activityForm').addEventListener('submit', async e => {
       e.preventDefault();
-      if (!current || submitting) return;
-      if (!auth.currentUser) {
-        toast('Sesi login tidak ditemukan. Silakan masuk kembali menggunakan akun dari admin.', true);
+      if (submitting) return;
+
+      const user = auth.currentUser;
+      if (!current || !user) {
+        toast('Sesi login tidak ditemukan. Silakan keluar lalu masuk kembali.', true);
         return;
       }
 
-      const rawDist = String($('activityDistance').value || '').replace(',', '.');
+      const rawDist = String($('activityDistance').value || '').trim().replace(',', '.');
       const distance = Number(rawDist);
-      const date = $('activityDate').value || new Date().toISOString().slice(0, 10);
+      const date = $('activityDate').value;
       let link = $('activityLink').value.trim();
 
-      if (!Number.isFinite(distance) || distance <= 0 || distance > 100) {
-        toast('Masukkan jarak tempuh yang valid antara 0.01 hingga 100 KM.', true);
+      if (!date) {
+        toast('Pilih tanggal lari terlebih dahulu.', true);
+        return;
+      }
+      if (!Number.isFinite(distance) || distance < 0.01 || distance > 100) {
+        toast('Masukkan jarak antara 0.01 hingga 100 KM.', true);
         return;
       }
 
-      if (link && !/^https?:\/\//i.test(link)) {
-        link = 'https://' + link;
+      if (link) {
+        if (!/^https?:\/\//i.test(link)) link = 'https://' + link;
+        try {
+          const parsedLink = new URL(link);
+          if (!['http:', 'https:'].includes(parsedLink.protocol)) throw new Error();
+          link = parsedLink.href;
+        } catch (_) {
+          toast('Tautan bukti lari tidak valid. Gunakan URL https:// yang benar.', true);
+          return;
+        }
       }
 
       submitting = true;
-      $('activitySaveBtn').disabled = true;
-      const prevKm = Number(current.km || 0);
+      const saveBtn = $('activitySaveBtn');
+      const oldBtnText = saveBtn.textContent;
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'MENYIMPAN JEJAK...';
 
       try {
+        // Ambil data terbaru dari Firestore agar submit tidak menimpa aktivitas lain
+        // dan pastikan UID dokumen memang milik akun yang sedang login.
+        const runnerRef = doc(db, COLLECTION, current.id);
+        const runnerSnap = await getDoc(runnerRef);
+
+        if (!runnerSnap.exists()) {
+          throw new Error(`Data peserta ${current.id} tidak ditemukan di collection ${COLLECTION}.`);
+        }
+
+        const runnerData = runnerSnap.data();
+        if (!runnerData.uid) {
+          throw new Error('UID peserta pada Firestore masih kosong. Minta admin memperbarui/menautkan akun peserta ini.');
+        }
+        if (runnerData.uid !== user.uid) {
+          throw new Error('UID akun tidak cocok dengan data peserta. Keluar lalu login dengan akun yang benar atau hubungi admin.');
+        }
+
+        const oldActivities = Array.isArray(runnerData.activities) ? runnerData.activities : [];
         const activity = {
-          activity_id: 'SW-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6).toUpperCase(),
+          activity_id: 'SW-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8).toUpperCase(),
           date,
           distance: Number(distance.toFixed(2)),
           link,
           created_at: new Date().toISOString()
         };
-        const next = [activity, ...(Array.isArray(current.activities) ? current.activities : [])];
-        const km = Number((next.reduce((s, a) => s + Number(a.distance || 0), 0)).toFixed(2));
+        const nextActivities = [activity, ...oldActivities];
+        const km = Number(nextActivities.reduce((sum, item) => {
+          return sum + (Number(item.distance) || 0);
+        }, 0).toFixed(2));
         const remainingKm = Number(Math.max(0, 5 - km).toFixed(2));
         const isFinished = km >= 5;
         const nowIso = new Date().toISOString();
-        const completedAt = isFinished ? (current.completedAt || nowIso) : '';
+        const prevKm = Number(runnerData.completedKm ?? runnerData.approved_distance ?? 0) || 0;
 
-        await setDoc(doc(db, COLLECTION, current.id), {
-          activities: next,
+        // Hanya ubah field yang diizinkan pada Firestore Rules STARLIGHT WISH.
+        // Jangan kirim completed_at/uid/profil dari sisi peserta.
+        await updateDoc(runnerRef, {
+          activities: nextActivities,
           completedKm: km,
           remainingKm,
           isFinished,
           completion_status: isFinished ? 'FINISHED' : 'IN_PROGRESS',
-          ...(isFinished ? { completed_at: completedAt } : {}),
           updated_at: nowIso
-        }, { merge: true });
+        });
 
+        // Perbarui UI segera setelah dokumen utama berhasil tersimpan.
+        current.activities = nextActivities;
+        current.km = km;
+        current.completedAt = isFinished ? (runnerData.completed_at || nowIso) : '';
+        renderMember();
+        closeModal();
+        $('activityForm').reset();
+        toast('Jejak langkahmu berhasil disimpan! Progress telah diperbarui ✨');
+
+        // Sinkronisasi leaderboard bersifat tambahan; kegagalannya tidak membatalkan submit utama.
         try {
           await setDoc(doc(db, LEADERBOARD, current.id), {
             participant_id: current.id,
-            uid: auth.currentUser.uid,
+            uid: user.uid,
             participant_name: current.name,
             bib_number: current.bib,
             gender: current.gender || 'F',
@@ -2157,29 +2204,25 @@
             updated_at: nowIso
           }, { merge: true });
         } catch (lbErr) {
-          console.warn('Leaderboard sync warning:', lbErr);
+          console.warn('Leaderboard sync tidak diizinkan/tertunda:', lbErr);
         }
-
-        current.activities = next;
-        current.km = km;
-        if (isFinished && !current.completedAt) {
-          current.completedAt = completedAt;
-        }
-        renderMember();
-        closeModal();
-        toast('Jejak langkahmu berhasil diukir! Bintangmu semakin terang ✨');
 
         if (prevKm < 5 && km >= 5) {
           setTimeout(() => showCongratsModal(current), 450);
         }
       } catch (err) {
-        const msg = err?.code === 'permission-denied'
-          ? 'Izin penyimpanan Firestore ditolak (Missing or insufficient permissions). Pastikan aturan Firestore & UID akun sudah sesuai.'
-          : (err?.message || 'Terjadi kesalahan');
+        console.error('STARLIGHT activity submit error:', err);
+        let msg = err?.message || 'Terjadi kesalahan saat menyimpan.';
+        if (err?.code === 'permission-denied') {
+          msg = 'Firestore menolak update. Pastikan Rules mengizinkan peserta mengubah activities, completedKm, remainingKm, isFinished, completion_status, dan updated_at pada dokumen miliknya, serta field uid dokumen sama dengan UID akun login.';
+        } else if (err?.code === 'not-found') {
+          msg = 'Dokumen peserta tidak ditemukan. Periksa ID dokumen pada starlight_runners.';
+        }
         toast('Gagal menyimpan jejak lari: ' + msg, true);
       } finally {
         submitting = false;
-        $('activitySaveBtn').disabled = false;
+        saveBtn.disabled = false;
+        saveBtn.textContent = oldBtnText;
       }
     });
 
