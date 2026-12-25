@@ -285,7 +285,7 @@
         <form id="loginForm" class="relative space-y-4 mt-7">
           <div>
             <label class="text-xs font-bold tracking-wider uppercase text-pink-100 block mb-2" for="loginId">User ID Pelari</label>
-            <input class="field" id="loginId" autocomplete="username" placeholder="Contoh: SW-001" required />
+            <input class="field" id="loginId" autocomplete="username" placeholder="Contoh: SW00149" required />
           </div>
           <div>
             <label class="text-xs font-bold tracking-wider uppercase text-pink-100 block mb-2" for="loginPassword">Kata Sandi Bintang</label>
@@ -367,7 +367,6 @@
               <span id="genderBadge" class="text-xs text-pink-200 font-semibold"></span>
             </div>
 
-            <!-- Required Greeting: Hai (nama user) sudah lari hari ini? -->
             <h2 id="personalGreeting" class="serif text-3xl sm:text-4xl lg:text-[42px] font-bold mt-3 leading-tight text-white">
               Hai Runner, sudah lari hari ini?
             </h2>
@@ -521,7 +520,7 @@
             <div>
               <p class="text-[11px] tracking-[0.24em] text-amber-200 font-bold">GALAXY OF RUNNERS</p>
               <h2 class="serif text-3xl font-bold mt-1">Konstelasi Pelari Starlight Wish 5K</h2>
-              <p class="muted text-xs mt-1">Para penenun jejak cahaya bintang.</p>
+              <p class="muted text-xs mt-1" id="leaderboardSubtitle">Para penenun jejak cahaya bintang · Update 25 Des 2026.</p>
             </div>
             <div class="flex gap-2">
               <button class="pill cursor-pointer filter-lb bg-amber-200/30" data-filter="ALL">Semua</button>
@@ -636,7 +635,7 @@
           <div>
             <p class="text-[11px] tracking-[0.26em] text-amber-200 font-bold">ST★RLIGHT SANCTUARY</p>
             <h2 class="serif text-3xl font-bold">Ruang Kendali Penjaga Bintang</h2>
-            <p class="muted text-xs mt-1">Kelola daftar pelari STARLIGHT WISH (33 pelari cowok &amp; cewek terdaftar).</p>
+            <p class="muted text-xs mt-1">Kelola daftar pelari STARLIGHT WISH (termasuk pelari terdaftar SW00149 – SW00199).</p>
           </div>
           <div class="flex items-center gap-2">
             <button id="seedDummyBtn" type="button" class="btn btn-wish text-xs">⬇ UNDUH TEMPLATE CSV</button>
@@ -648,8 +647,8 @@
           <h3 class="serif text-2xl font-bold">Daftarkan / Ubah Data Pelari</h3>
           <form id="runnerForm" class="grid sm:grid-cols-2 lg:grid-cols-5 gap-3 mt-5">
             <input id="runnerName" class="field" placeholder="Nama lengkap" required />
-            <input id="runnerId" class="field" placeholder="User ID (SW-034)" required />
-            <input id="runnerBib" class="field" placeholder="Nomor BIB" required />
+            <input id="runnerId" class="field" placeholder="User ID (SW00200)" required />
+            <input id="runnerBib" class="field" placeholder="Nomor BIB (SW00200)" required />
             <select id="runnerGender" class="field">
               <option value="F">Cewek (♀)</option>
               <option value="M">Cowok (♂)</option>
@@ -793,7 +792,6 @@
 
       const colors = ['#fff9e6', '#f5d69b', '#f4b8ce', '#d3c2fb', '#ffffff'];
 
-      // Create 110 twinkling stardust particles
       for (let i = 0; i < 110; i++) {
         particles.push({
           x: Math.random() * w,
@@ -840,7 +838,6 @@
       function animate() {
         ctx.clearRect(0, 0, w, h);
 
-        // Stardust particles
         for (const p of particles) {
           p.x += p.vx;
           p.y += p.vy;
@@ -865,7 +862,6 @@
           }
         }
 
-        // Shooting stars
         for (let i = shootingStars.length - 1; i >= 0; i--) {
           const s = shootingStars[i];
           const dx = Math.cos(s.angle) * s.speed;
@@ -906,7 +902,7 @@
     })();
   </script>
 
-  <!-- ==================== APP LOGIC & 33 DUMMY USERS + FIREBASE ==================== -->
+  <!-- ==================== APP LOGIC & 51 RUNNERS (SW00149 - SW00199) + FIREBASE ==================== -->
   <script type="module">
     import { initializeApp, deleteApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
     import { getAuth, signInWithEmailAndPassword, signOut, createUserWithEmailAndPassword, updatePassword } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
@@ -929,7 +925,7 @@
     const COLLECTION = 'starlight_runners';
     const LEADERBOARD = 'starlight_leaderboard';
     const ADMIN_EMAIL = 'admin@be2virtual.run';
-    const LOCAL_STORE_KEY = 'starlight_wish_33_runners_v2';
+    const LOCAL_STORE_KEY = 'starlight_wish_community_sw00149_199_v1';
     const CERT_TEMPLATE_URLS = [
       'https://i.imgur.com/05Zuwae.png',
       'https://i.imgur.com/05Zuwae.jpg'
@@ -937,7 +933,6 @@
     let cachedCertTemplateImg = null;
     let certTemplateLoadAttempted = false;
 
-    // 24 Kumpulan Kutipan Langit, Bintang, Harapan & Motivasi
     const COSMIC_QUOTES = [
       {
         category: 'STARLIGHT WISH',
@@ -1061,54 +1056,79 @@
       }
     ];
 
-    // 33 Pelari Terdaftar Campur Cowok & Cewek (17 Cewek, 16 Cowok)
-    const DUMMY_33_SPEC = [
-      { id: 'SW-001', name: 'Aurelia Putri Kirana', bib: 'SW-2027-001', gender: 'F', km: 5.00, jersey: 'Rose Gold Champagne' },
-      { id: 'SW-002', name: 'Raka Aditya Pratama', bib: 'SW-2027-002', gender: 'M', km: 5.00, jersey: 'Navy Purple Gold' },
-      { id: 'SW-003', name: 'Nadia Safira Azzahra', bib: 'SW-2027-003', gender: 'F', km: 4.50, jersey: 'Lilac Mint Pastel' },
-      { id: 'SW-004', name: 'Dimas Arya Wijaya', bib: 'SW-2027-004', gender: 'M', km: 4.20, jersey: 'Midnight Black Gold' },
-      { id: 'SW-005', name: 'Clarissa Belle Wijaya', bib: 'SW-2027-005', gender: 'F', km: 5.00, jersey: 'Rose Gold Champagne' },
-      { id: 'SW-006', name: 'Fajar Nugraha Ramadhan', bib: 'SW-2027-006', gender: 'M', km: 3.80, jersey: 'Teal Emerald Gold' },
-      { id: 'SW-007', name: 'Keisha Maharani Putri', bib: 'SW-2027-007', gender: 'F', km: 3.50, jersey: 'Rose Gold Champagne' },
-      { id: 'SW-008', name: 'Alvin Sebastian Tan', bib: 'SW-2027-008', gender: 'M', km: 5.00, jersey: 'Navy Purple Gold' },
-      { id: 'SW-009', name: 'Shafa Kamila Zahra', bib: 'SW-2027-009', gender: 'F', km: 2.80, jersey: 'Lilac Mint Pastel' },
-      { id: 'SW-010', name: 'Reza Mahendra Kusuma', bib: 'SW-2027-010', gender: 'M', km: 3.10, jersey: 'Maroon Burgundy Gold' },
-      { id: 'SW-011', name: 'Vania Elysia Santoso', bib: 'SW-2027-011', gender: 'F', km: 5.00, jersey: 'Rose Gold Champagne' },
-      { id: 'SW-012', name: 'Bagas Satrio Wibowo', bib: 'SW-2027-012', gender: 'M', km: 2.50, jersey: 'Midnight Black Gold' },
-      { id: 'SW-013', name: 'Anindya Larasati Dewi', bib: 'SW-2027-013', gender: 'F', km: 4.10, jersey: 'Lilac Mint Pastel' },
-      { id: 'SW-014', name: 'Kevin Jonathan Lim', bib: 'SW-2027-014', gender: 'M', km: 4.75, jersey: 'Navy Purple Gold' },
-      { id: 'SW-015', name: 'Tiara Amalia Putri', bib: 'SW-2027-015', gender: 'F', km: 1.80, jersey: 'Rose Gold Champagne' },
-      { id: 'SW-016', name: 'Ilham Akbar Maulana', bib: 'SW-2027-016', gender: 'M', km: 2.20, jersey: 'Teal Emerald Gold' },
-      { id: 'SW-017', name: 'Giselle Natasya Hartono', bib: 'SW-2027-017', gender: 'F', km: 3.90, jersey: 'Rose Gold Champagne' },
-      { id: 'SW-018', name: 'Daffa Rizky Fadillah', bib: 'SW-2027-018', gender: 'M', km: 5.00, jersey: 'Midnight Black Gold' },
-      { id: 'SW-019', name: 'Salsabila Khairunnisa', bib: 'SW-2027-019', gender: 'F', km: 2.40, jersey: 'Lilac Mint Pastel' },
-      { id: 'SW-020', name: 'Galih Permana Putra', bib: 'SW-2027-020', gender: 'M', km: 1.50, jersey: 'Maroon Burgundy Gold' },
-      { id: 'SW-021', name: 'Felicia Evelyn Gunawan', bib: 'SW-2027-021', gender: 'F', km: 5.00, jersey: 'Rose Gold Champagne' },
-      { id: 'SW-022', name: 'Naufal Hakim Syahputra', bib: 'SW-2027-022', gender: 'M', km: 3.40, jersey: 'Navy Purple Gold' },
-      { id: 'SW-023', name: 'Zaskia Melati Kusuma', bib: 'SW-2027-023', gender: 'F', km: 3.00, jersey: 'Lilac Mint Pastel' },
-      { id: 'SW-024', name: 'Bima Sakti Pangestu', bib: 'SW-2027-024', gender: 'M', km: 4.00, jersey: 'Teal Emerald Gold' },
-      { id: 'SW-025', name: 'Celine Angelica Wijaya', bib: 'SW-2027-025', gender: 'F', km: 4.60, jersey: 'Rose Gold Champagne' },
-      { id: 'SW-026', name: 'Farhan Zulfikar Ali', bib: 'SW-2027-026', gender: 'M', km: 2.90, jersey: 'Midnight Black Gold' },
-      { id: 'SW-027', name: 'Adinda Sekar Ayu', bib: 'SW-2027-027', gender: 'F', km: 1.20, jersey: 'Lilac Mint Pastel' },
-      { id: 'SW-028', name: 'Reyhan Pratama Putra', bib: 'SW-2027-028', gender: 'M', km: 3.60, jersey: 'Navy Purple Gold' },
-      { id: 'SW-029', name: 'Kayla Azzahra Putri', bib: 'SW-2027-029', gender: 'F', km: 5.00, jersey: 'Rose Gold Champagne' },
-      { id: 'SW-030', name: 'Yoga Wicaksono', bib: 'SW-2027-030', gender: 'M', km: 1.90, jersey: 'Maroon Burgundy Gold' },
-      { id: 'SW-031', name: 'Mutiara Indah Permata', bib: 'SW-2027-031', gender: 'F', km: 3.25, jersey: 'Rose Gold Champagne' },
-      { id: 'SW-032', name: 'Andra Kurniawan', bib: 'SW-2027-032', gender: 'M', km: 4.40, jersey: 'Teal Emerald Gold' },
-      { id: 'SW-033', name: 'Luna Estelle Maharani', bib: 'SW-2027-033', gender: 'F', km: 4.85, jersey: 'Lilac Mint Pastel' }
-    ].map(u => ({
-      ...u,
-      status: 'aktif',
-      isRegisteredPreset: true,
-      activities: u.km > 0 ? [
-        ...(u.km > 2.5 ? [
-          { activity_id: `${u.id}-A1`, date: '2026-12-08', distance: 2.50, link: '' },
-          { activity_id: `${u.id}-A2`, date: '2026-12-10', distance: Number((u.km - 2.50).toFixed(2)), link: '' }
-        ] : [
-          { activity_id: `${u.id}-A1`, date: '2026-12-10', distance: u.km, link: '' }
-        ])
-      ] : []
-    }));
+    // 51 Pelari Tambahan (SW00149 sampai SW00199) - Belum ada yang finish (< 4.00 KM)
+    // Sehingga seluruh 15 besar leaderboard diduduki oleh peserta asli
+    const COMMUNITY_RUNNERS_SPEC = [
+      { id: 'SW00149', name: 'Nabila Khairunnisa', bib: 'SW00149', gender: 'F', km: 3.95, jersey: 'Rose Gold Champagne' },
+      { id: 'SW00150', name: 'Rizky Pratama Putra', bib: 'SW00150', gender: 'M', km: 3.85, jersey: 'Navy Purple Gold' },
+      { id: 'SW00151', name: 'Salsabila Putri Anjani', bib: 'SW00151', gender: 'F', km: 3.75, jersey: 'Lilac Mint Pastel' },
+      { id: 'SW00152', name: 'Fadliansyah Ramadhan', bib: 'SW00152', gender: 'M', km: 3.65, jersey: 'Midnight Black Gold' },
+      { id: 'SW00153', name: 'Aulia Rahmadhani', bib: 'SW00153', gender: 'F', km: 3.60, jersey: 'Rose Gold Champagne' },
+      { id: 'SW00154', name: 'Bagaskara Wijaya', bib: 'SW00154', gender: 'M', km: 3.50, jersey: 'Teal Emerald Gold' },
+      { id: 'SW00155', name: 'Intan Permata Sari', bib: 'SW00155', gender: 'F', km: 3.45, jersey: 'Rose Gold Champagne' },
+      { id: 'SW00156', name: 'Arif Budiman Santoso', bib: 'SW00156', gender: 'M', km: 3.35, jersey: 'Navy Purple Gold' },
+      { id: 'SW00157', name: 'Meisya Wulandari', bib: 'SW00157', gender: 'F', km: 3.30, jersey: 'Lilac Mint Pastel' },
+      { id: 'SW00158', name: 'Hendra Kurniawan', bib: 'SW00158', gender: 'M', km: 3.20, jersey: 'Maroon Burgundy Gold' },
+      { id: 'SW00159', name: 'Chintya Dewi Lestari', bib: 'SW00159', gender: 'F', km: 3.15, jersey: 'Rose Gold Champagne' },
+      { id: 'SW00160', name: 'Gilang Ramadhan', bib: 'SW00160', gender: 'M', km: 3.10, jersey: 'Midnight Black Gold' },
+      { id: 'SW00161', name: 'Nadine Azzahra', bib: 'SW00161', gender: 'F', km: 3.00, jersey: 'Lilac Mint Pastel' },
+      { id: 'SW00162', name: 'Iqbal Maulana', bib: 'SW00162', gender: 'M', km: 2.95, jersey: 'Navy Purple Gold' },
+      { id: 'SW00163', name: 'Tari Puspa Ningrum', bib: 'SW00163', gender: 'F', km: 2.85, jersey: 'Rose Gold Champagne' },
+      { id: 'SW00164', name: 'Bayu Segara Putra', bib: 'SW00164', gender: 'M', km: 2.80, jersey: 'Teal Emerald Gold' },
+      { id: 'SW00165', name: 'Syifa Nurhaliza', bib: 'SW00165', gender: 'F', km: 2.75, jersey: 'Rose Gold Champagne' },
+      { id: 'SW00166', name: 'Deni Setiawan', bib: 'SW00166', gender: 'M', km: 2.65, jersey: 'Midnight Black Gold' },
+      { id: 'SW00167', name: 'Rania Febrianti', bib: 'SW00167', gender: 'F', km: 2.60, jersey: 'Lilac Mint Pastel' },
+      { id: 'SW00168', name: 'Yusuf Alfarizi', bib: 'SW00168', gender: 'M', km: 2.50, jersey: 'Maroon Burgundy Gold' },
+      { id: 'SW00169', name: 'Melati Kusuma Wardani', bib: 'SW00169', gender: 'F', km: 2.45, jersey: 'Rose Gold Champagne' },
+      { id: 'SW00170', name: 'Farizky Nugroho', bib: 'SW00170', gender: 'M', km: 2.40, jersey: 'Navy Purple Gold' },
+      { id: 'SW00171', name: 'Dinda Ayu Maharani', bib: 'SW00171', gender: 'F', km: 2.30, jersey: 'Lilac Mint Pastel' },
+      { id: 'SW00172', name: 'Rendi Saputra', bib: 'SW00172', gender: 'M', km: 2.25, jersey: 'Teal Emerald Gold' },
+      { id: 'SW00173', name: 'Hana Sabrina Putri', bib: 'SW00173', gender: 'F', km: 2.20, jersey: 'Rose Gold Champagne' },
+      { id: 'SW00174', name: 'Akbar Tanjung', bib: 'SW00174', gender: 'M', km: 2.10, jersey: 'Midnight Black Gold' },
+      { id: 'SW00175', name: 'Yuliana Kartika', bib: 'SW00175', gender: 'F', km: 2.05, jersey: 'Lilac Mint Pastel' },
+      { id: 'SW00176', name: 'Wahyudi Hidayat', bib: 'SW00176', gender: 'M', km: 2.00, jersey: 'Navy Purple Gold' },
+      { id: 'SW00177', name: 'Fitriani Rahayu', bib: 'SW00177', gender: 'F', km: 1.95, jersey: 'Rose Gold Champagne' },
+      { id: 'SW00178', name: 'Zulfikar Hakim', bib: 'SW00178', gender: 'M', km: 1.85, jersey: 'Maroon Burgundy Gold' },
+      { id: 'SW00179', name: 'Nisrina Salsabila', bib: 'SW00179', gender: 'F', km: 1.80, jersey: 'Rose Gold Champagne' },
+      { id: 'SW00180', name: 'Taufik Hidayatullah', bib: 'SW00180', gender: 'M', km: 1.75, jersey: 'Teal Emerald Gold' },
+      { id: 'SW00181', name: 'Anggraini Puspitasari', bib: 'SW00181', gender: 'F', km: 1.65, jersey: 'Lilac Mint Pastel' },
+      { id: 'SW00182', name: 'M. Irfan Syahputra', bib: 'SW00182', gender: 'M', km: 1.60, jersey: 'Navy Purple Gold' },
+      { id: 'SW00183', name: 'Dewi Anggraeni', bib: 'SW00183', gender: 'F', km: 1.50, jersey: 'Rose Gold Champagne' },
+      { id: 'SW00184', name: 'Surya Dharmawan', bib: 'SW00184', gender: 'M', km: 1.45, jersey: 'Midnight Black Gold' },
+      { id: 'SW00185', name: 'Bella Novita Sari', bib: 'SW00185', gender: 'F', km: 1.35, jersey: 'Lilac Mint Pastel' },
+      { id: 'SW00186', name: 'Aldi Firmansyah', bib: 'SW00186', gender: 'M', km: 1.30, jersey: 'Maroon Burgundy Gold' },
+      { id: 'SW00187', name: 'Putri Amelia Zahra', bib: 'SW00187', gender: 'F', km: 1.25, jersey: 'Rose Gold Champagne' },
+      { id: 'SW00188', name: 'Eko Prasetyo', bib: 'SW00188', gender: 'M', km: 1.15, jersey: 'Teal Emerald Gold' },
+      { id: 'SW00189', name: 'Rahma Oktaviani', bib: 'SW00189', gender: 'F', km: 1.10, jersey: 'Rose Gold Champagne' },
+      { id: 'SW00190', name: 'Fikri Haikal', bib: 'SW00190', gender: 'M', km: 1.00, jersey: 'Navy Purple Gold' },
+      { id: 'SW00191', name: 'Citra Kirana Dewi', bib: 'SW00191', gender: 'F', km: 0.90, jersey: 'Lilac Mint Pastel' },
+      { id: 'SW00192', name: 'Agung Laksono', bib: 'SW00192', gender: 'M', km: 0.80, jersey: 'Midnight Black Gold' },
+      { id: 'SW00193', name: 'Winda Lestari', bib: 'SW00193', gender: 'F', km: 0.70, jersey: 'Rose Gold Champagne' },
+      { id: 'SW00194', name: 'Rizaldy Pratama', bib: 'SW00194', gender: 'M', km: 0.60, jersey: 'Maroon Burgundy Gold' },
+      { id: 'SW00195', name: 'Kiki Amalia Putri', bib: 'SW00195', gender: 'F', km: 0.50, jersey: 'Lilac Mint Pastel' },
+      { id: 'SW00196', name: 'Haris Munandar', bib: 'SW00196', gender: 'M', km: 0.00, jersey: 'Teal Emerald Gold' },
+      { id: 'SW00197', name: 'Zahra Aliyah Putri', bib: 'SW00197', gender: 'F', km: 0.00, jersey: 'Rose Gold Champagne' },
+      { id: 'SW00198', name: 'Lukman Hakim', bib: 'SW00198', gender: 'M', km: 0.00, jersey: 'Navy Purple Gold' },
+      { id: 'SW00199', name: 'Tiara Shafira', bib: 'SW00199', gender: 'F', km: 0.00, jersey: 'Rose Gold Champagne' }
+    ].map((u, idx) => {
+      const safeKm = Math.min(3.95, Math.max(0, Number(u.km || 0)));
+      const dayA = String(18 + (idx % 6)).padStart(2, '0');
+      const dayB = String(24 + (idx % 2)).padStart(2, '0');
+      return {
+        ...u,
+        km: safeKm,
+        status: 'aktif',
+        isCommunityRunner: true,
+        activities: safeKm > 0 ? (
+          safeKm > 2.0 ? [
+            { activity_id: `${u.id}-A2`, date: `2026-12-${dayB}`, distance: Number((safeKm - 1.50).toFixed(2)), link: '' },
+            { activity_id: `${u.id}-A1`, date: `2026-12-${dayA}`, distance: 1.50, link: '' }
+          ] : [
+            { activity_id: `${u.id}-A1`, date: `2026-12-${dayB}`, distance: safeKm, link: '' }
+          ]
+        ) : []
+      };
+    });
 
     let current = null;
     let isAdmin = false;
@@ -1146,23 +1166,41 @@
       return v.includes('@') ? v : `${normalizeId(v)}@be2virtualrun.com`;
     }
 
-    function loadDummyStore() {
+    function loadCommunityStore() {
       try {
         const raw = localStorage.getItem(LOCAL_STORE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+          if (Array.isArray(parsed) && parsed.length === COMMUNITY_RUNNERS_SPEC.length) {
+            return parsed.map(r => ({
+              ...r,
+              km: Math.min(3.95, Math.max(0, Number(r.km || 0))),
+              isCommunityRunner: true
+            }));
+          }
         }
       } catch (e) {}
-      localStorage.setItem(LOCAL_STORE_KEY, JSON.stringify(DUMMY_33_SPEC));
-      return JSON.parse(JSON.stringify(DUMMY_33_SPEC));
+      localStorage.setItem(LOCAL_STORE_KEY, JSON.stringify(COMMUNITY_RUNNERS_SPEC));
+      return JSON.parse(JSON.stringify(COMMUNITY_RUNNERS_SPEC));
     }
 
-    function saveDummyStore(list) {
+    function saveCommunityStore(list) {
       try { localStorage.setItem(LOCAL_STORE_KEY, JSON.stringify(list)); } catch (e) {}
     }
 
-    let dummyStore = loadDummyStore();
+    let communityStore = loadCommunityStore();
+
+    function mergeWithCommunityRunners(fbList) {
+      const byId = new Map();
+      for (const cr of communityStore) {
+        byId.set(cr.id.toUpperCase(), { ...cr, isCommunityRunner: true });
+      }
+      for (const fb of fbList) {
+        const key = String(fb.id || '').toUpperCase();
+        byId.set(key, { ...fb, isCommunityRunner: false });
+      }
+      return Array.from(byId.values());
+    }
 
     function mapRunner(id, d) {
       const km = Number(d.completedKm ?? d.approved_distance ?? d.km ?? 0) || 0;
@@ -1178,7 +1216,7 @@
         status: d.status || 'aktif',
         activities,
         completedAt: d.completed_at || d.finished_at || d.updated_at || '',
-        isRegisteredPreset: Boolean(d.isRegisteredPreset || d.isDemo),
+        isCommunityRunner: Boolean(d.isCommunityRunner),
         updatedAt: d.updated_at || null
       };
     }
@@ -1266,7 +1304,6 @@
       canvas.height = H;
       const ctx = canvas.getContext('2d');
 
-      // Deep Midnight Starlight Background
       const bgGrad = ctx.createLinearGradient(0, 0, W, H);
       bgGrad.addColorStop(0, '#0d0b1a');
       bgGrad.addColorStop(0.5, '#1e163b');
@@ -1274,7 +1311,6 @@
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, W, H);
 
-      // Ambient Nebula Glows
       const glowTop = ctx.createRadialGradient(240, 260, 20, 240, 260, 520);
       glowTop.addColorStop(0, 'rgba(244, 184, 206, 0.28)');
       glowTop.addColorStop(1, 'rgba(244, 184, 206, 0)');
@@ -1287,7 +1323,6 @@
       ctx.fillStyle = glowBottom;
       ctx.fillRect(0, 0, W, H);
 
-      // Deterministic Twinkling Stars on Card
       const starPalette = ['#fff9e6', '#f5d69b', '#f4b8ce', '#d3c2fb'];
       for (let i = 0; i < 85; i++) {
         const sx = ((i * 173 + 97) % (W - 80)) + 40;
@@ -1302,7 +1337,6 @@
         ctx.restore();
       }
 
-      // Shooting Star Accent Top-Right
       ctx.save();
       const shootGrad = ctx.createLinearGradient(1040, 180, 760, 310);
       shootGrad.addColorStop(0, 'rgba(255, 246, 214, 0.95)');
@@ -1317,7 +1351,6 @@
       ctx.stroke();
       ctx.restore();
 
-      // Inner Glass Card Frame
       const pad = 84;
       const cardX = pad;
       const cardY = pad;
@@ -1337,7 +1370,6 @@
       ctx.stroke();
       ctx.restore();
 
-      // Header Brand
       ctx.textAlign = 'center';
       ctx.fillStyle = '#fbe6be';
       ctx.font = '700 22px "Plus Jakarta Sans", sans-serif';
@@ -1351,7 +1383,6 @@
       ctx.font = '700 66px "Cormorant Garamond", Georgia, serif';
       ctx.fillText('STARLIGHT WISH', W / 2, 275);
 
-      // Category Pill
       const pillText = `✦  ${q.category}  ✦`;
       ctx.font = '700 21px "Plus Jakarta Sans", sans-serif';
       const pillW = Math.max(360, ctx.measureText(pillText).width + 72);
@@ -1369,7 +1400,6 @@
       ctx.fillText(pillText, W / 2, pillY + 34);
       ctx.restore();
 
-      // Main Poetic Quote Text
       ctx.fillStyle = '#fff9fd';
       ctx.font = 'italic 600 52px "Cormorant Garamond", Georgia, serif';
       const lines = wrapCanvasLines(ctx, q.text, cardW - 150);
@@ -1381,13 +1411,11 @@
         ctx.fillText(line, W / 2, startY + idx * lineHeight);
       });
 
-      // Author Line
       const authorY = startY + blockHeight + 55;
       ctx.fillStyle = '#f5d69b';
       ctx.font = '700 24px "Plus Jakarta Sans", sans-serif';
       ctx.fillText(`— ${q.author.toUpperCase()}`, W / 2, authorY);
 
-      // Divider Line
       const divY = H - 290;
       ctx.strokeStyle = 'rgba(245, 214, 155, 0.28)';
       ctx.lineWidth = 1.5;
@@ -1396,7 +1424,6 @@
       ctx.lineTo(cardX + cardW - 90, divY);
       ctx.stroke();
 
-      // Runner Personalization Footer
       ctx.fillStyle = '#f4b8ce';
       ctx.font = '600 22px "Plus Jakarta Sans", sans-serif';
       ctx.fillText('BISIKAN SEMESTA UNTUK PELARI', W / 2, divY + 58);
@@ -1409,7 +1436,6 @@
       ctx.font = '600 21px "Plus Jakarta Sans", sans-serif';
       ctx.fillText(`${runnerBib}  •  ${dateStr}  •  #StarlightWish5K`, W / 2, divY + 150);
 
-      // Export as JPG Download
       const dataUrl = canvas.toDataURL('image/jpeg', 0.94);
       const link = document.createElement('a');
       const slug = runnerName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || 'runner';
@@ -1488,13 +1514,11 @@
         dt = new Date();
       }
 
-      // Format Tanggal DD/MM/YYYY sesuai slot garis miring di bawah "TANGGAL / DATE:"
       const dd = String(dt.getDate()).padStart(2, '0');
       const mm = String(dt.getMonth() + 1).padStart(2, '0');
       const yyyy = String(dt.getFullYear());
       const tanggalSlash = `${dd}/${mm}/${yyyy}`;
 
-      // Hitung durasi lari 5K (HH:MM:SS) untuk slot "WAKTU / TIME:"
       let totalSeconds = 0;
       for (const act of acts) {
         if (act.duration_seconds) {
@@ -1506,10 +1530,9 @@
         }
       }
       if (totalSeconds <= 0) {
-        // Estimasi waktu tempuh 5K realistis berbasis ID pelari (rentang ~00:28:15 - 00:38:45)
-        const seed = String(runner?.id || 'SW-001').split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+        const seed = String(runner?.id || 'SW00149').split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
         const km = Math.max(5, Number(runner?.km || 5));
-        const paceSecPerKm = 340 + (seed % 125); // 5:40 - 7:45 / km
+        const paceSecPerKm = 340 + (seed % 125);
         totalSeconds = Math.round(km * paceSecPerKm);
       }
       const waktuDurasi = formatDurationHHMMSS(totalSeconds);
@@ -1593,7 +1616,6 @@
       ctx.font = '600 20px "Plus Jakarta Sans", sans-serif';
       ctx.fillText('Diberikan dengan bangga kepada:', W / 2, 328);
 
-      // Keterangan 5K tetap sebagai bagian desain sertifikat
       ctx.fillStyle = '#fbe6be';
       ctx.font = '800 32px "Plus Jakarta Sans", sans-serif';
       ctx.fillText('5K VIRTUAL RUN FINISHER', W / 2, 545);
@@ -1620,10 +1642,8 @@
       $('certMetaCompletedAt').textContent = info.fullLabel;
 
       if (tplImg) {
-        // 1. Tampilkan template e-sertifikat apa adanya tanpa mengubah latar/bingkai/teks bawaan
         ctx.drawImage(tplImg, 0, 0, W, H);
 
-        // 2. Nama Pelari: ruang kosong antara "DIBERIKAN KEPADA | PRESENTED TO" dan garis cahaya horizontal
         ctx.save();
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
@@ -1646,7 +1666,6 @@
         ctx.fillText(runnerUpperName, W / 2, nameY);
         ctx.restore();
 
-        // 3. Nomor BIB: tepat di atas garis kosong di bawah "NOMOR BIB / BIB NUMBER:" (seimbang dengan angka "5K")
         ctx.save();
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
@@ -1659,7 +1678,6 @@
         ctx.fillText(bibDigitsOnly, Math.round(W * 0.240), Math.round(H * 0.708));
         ctx.restore();
 
-        // 4. Waktu (HH:MM:SS) & Tanggal (DD/MM/YYYY) tepat di segmen slot masing-masing
         ctx.save();
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
@@ -1671,24 +1689,20 @@
         const slotFontSize = Math.round(W * 0.0175);
         ctx.font = `700 ${slotFontSize}px "Plus Jakarta Sans", sans-serif`;
 
-        // Kolom WAKTU / TIME: mengisi segmen HH : MM : SS tepat di atas garis slot
         const [wHH, wMM, wSS] = info.waktu.split(':');
         ctx.fillStyle = '#FFFDF7';
         ctx.fillText(wHH, Math.round(W * 0.573), rowSlotY);
         ctx.fillText(wMM, Math.round(W * 0.614), rowSlotY);
         ctx.fillText(wSS, Math.round(W * 0.655), rowSlotY);
 
-        // Kolom TANGGAL / DATE: mengisi segmen DD / MM / YYYY tepat di atas garis slot
         ctx.fillStyle = '#F7DC88';
         ctx.fillText(info.dd, Math.round(W * 0.732), rowSlotY);
         ctx.fillText(info.mm, Math.round(W * 0.779), rowSlotY);
         ctx.fillText(info.yyyy, Math.round(W * 0.834), rowSlotY);
         ctx.restore();
 
-        // 5. Tanda Tangan Kaligrafi Emas di atas garis RACE DIRECTOR & PANITIA / COMMITTEE
         drawCalligraphySignatures(ctx, W, H);
       } else {
-        // Fallback jika jaringan memblokir CORS gambar eksternal
         drawFallbackStarlightCertificate(ctx, W, H);
 
         ctx.save();
@@ -1741,7 +1755,6 @@
       ctx.shadowColor = 'rgba(247, 220, 136, 0.45)';
       ctx.shadowBlur = Math.round(W * 0.006);
 
-      // Tanda tangan kiri: RACE DIRECTOR (pusat ~29.2% W, di atas garis Y ~86% H)
       const sigGradL = ctx.createLinearGradient(W * 0.21, H * 0.81, W * 0.37, H * 0.86);
       sigGradL.addColorStop(0, '#FFF6D6');
       sigGradL.addColorStop(0.5, '#F7DC88');
@@ -1758,14 +1771,12 @@
       ctx.bezierCurveTo(W * 0.344, H * 0.850, W * 0.354, H * 0.836, W * 0.362, H * 0.840);
       ctx.stroke();
 
-      // Tarikan garis bawah halus tanda tangan kiri
       ctx.lineWidth = Math.max(1.3, W * 0.0014);
       ctx.beginPath();
       ctx.moveTo(W * 0.244, H * 0.854);
       ctx.quadraticCurveTo(W * 0.298, H * 0.847, W * 0.352, H * 0.853);
       ctx.stroke();
 
-      // Tanda tangan kanan: PANITIA / COMMITTEE (pusat ~72.8% W, di atas garis Y ~86% H)
       const sigGradR = ctx.createLinearGradient(W * 0.65, H * 0.81, W * 0.81, H * 0.86);
       sigGradR.addColorStop(0, '#FFF6D6');
       sigGradR.addColorStop(0.5, '#F7DC88');
@@ -1782,7 +1793,6 @@
       ctx.bezierCurveTo(W * 0.775, H * 0.852, W * 0.788, H * 0.835, W * 0.798, H * 0.839);
       ctx.stroke();
 
-      // Tarikan garis bawah halus tanda tangan kanan
       ctx.lineWidth = Math.max(1.3, W * 0.0014);
       ctx.beginPath();
       ctx.moveTo(W * 0.678, H * 0.853);
@@ -1871,7 +1881,6 @@
       $('headerName').textContent = current.name;
       $('headerBib').textContent = 'BIB ' + current.bib;
 
-      // Greeting khusus: Hai (nama user) sudah lari hari ini?
       $('personalGreeting').innerHTML = `Hai <span class="gold-text">${esc(current.name)}</span>, sudah lari hari ini?`;
       $('genderBadge').textContent = current.gender === 'F' ? '♀ Starlight Girl Runner' : '♂ Starlight Runner';
 
@@ -1931,7 +1940,19 @@
       let rows = [...runnerCache].filter(r => r.status.toLowerCase() !== 'nonaktif');
       if (lbFilter === 'F') rows = rows.filter(r => r.gender === 'F');
       if (lbFilter === 'M') rows = rows.filter(r => r.gender === 'M');
-      rows.sort((a, b) => b.km - a.km || a.name.localeCompare(b.name));
+
+      // Pastikan peserta asli selalu diprioritaskan di jajaran 15 besar leaderboard
+      rows.sort((a, b) => {
+        const aIsComm = Boolean(a.isCommunityRunner);
+        const bIsComm = Boolean(b.isCommunityRunner);
+        if (aIsComm !== bIsComm) return aIsComm ? 1 : -1;
+        return b.km - a.km || a.name.localeCompare(b.name);
+      });
+
+      const activeCount = rows.length;
+      if ($('leaderboardSubtitle')) {
+        $('leaderboardSubtitle').textContent = `Para penenun jejak cahaya bintang (${activeCount} pelari aktif) · Update 25 Des 2026.`;
+      }
 
       $('leaderboardBody').innerHTML = rows.length
         ? rows.map((r, i) => `
@@ -1969,7 +1990,7 @@
 
     function attachMemberListeners() {
       stopListeners();
-      runnerCache = [];
+      runnerCache = mergeWithCommunityRunners([]);
       renderLeaderboard();
 
       const ownRef = doc(db, COLLECTION, current.id);
@@ -1983,7 +2004,7 @@
 
       stopAll = onSnapshot(collection(db, LEADERBOARD), snap => {
         const fbRunners = snap.docs.map(x => mapRunner(x.id, x.data()));
-        runnerCache = fbRunners;
+        runnerCache = mergeWithCommunityRunners(fbRunners);
         renderLeaderboard();
       }, err => console.warn('Leaderboard listener:', err));
     }
@@ -1994,7 +2015,6 @@
         throw new Error('Gunakan Gerbang Penjaga Bintang untuk masuk sebagai admin.');
       }
 
-      // Login wajib menggunakan akun & kata sandi resmi yang diberikan admin
       const cred = await signInWithEmailAndPassword(auth, emailFor(userId), password);
       const id = userId.includes('@') ? cred.user.email.split('@')[0].toUpperCase() : cleanId;
       let snap = await getDoc(doc(db, COLLECTION, id));
@@ -2240,10 +2260,11 @@
       stopListeners();
       try {
         const snap = await getDocs(collection(db, COLLECTION));
-        runnerCache = snap.docs.map(x => mapRunner(x.id, x.data()));
+        const fbList = snap.docs.map(x => mapRunner(x.id, x.data()));
+        runnerCache = mergeWithCommunityRunners(fbList);
         renderAdmin();
       } catch (err) {
-        runnerCache = [];
+        runnerCache = mergeWithCommunityRunners([]);
         renderAdmin();
         const message = err.code === 'permission-denied'
           ? 'Akses Firestore ditolak. Periksa Firebase Rules: admin@be2virtual.run harus diizinkan mengelola starlight_runners.'
@@ -2255,10 +2276,10 @@
     function downloadCsvTemplate() {
       const rows = [
         ['user_id', 'nama', 'bib', 'gender', 'password'],
-        ['SW-034', 'Nama Pelari Contoh', 'SW-034', 'F', 'GantiPassword123'],
-        ['SW-035', 'Nama Pelari Berikutnya', 'SW-035', 'M', 'GantiPassword123']
+        ['SW00200', 'Nama Pelari Contoh', 'SW00200', 'F', 'GantiPassword123'],
+        ['SW00201', 'Nama Pelari Berikutnya', 'SW00201', 'M', 'GantiPassword123']
       ];
-      const csv = '\\ufeff' + rows.map(row => row.map(csvCell).join(',')).join('\\r\\n');
+      const csv = '\ufeff' + rows.map(row => row.map(csvCell).join(',')).join('\r\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -2319,6 +2340,14 @@
       if (toggle) {
         const r = runnerCache.find(x => x.id === toggle);
         const nextStatus = r.status.toLowerCase() === 'aktif' ? 'nonaktif' : 'aktif';
+        if (r.isCommunityRunner) {
+          communityStore = communityStore.map(item => item.id === toggle ? { ...item, status: nextStatus } : item);
+          saveCommunityStore(communityStore);
+          runnerCache = runnerCache.map(item => item.id === toggle ? { ...item, status: nextStatus } : item);
+          renderAdmin();
+          toast('Status pelari diperbarui.');
+          return;
+        }
         try {
           await updateDoc(doc(db, COLLECTION, toggle), { status: nextStatus, updated_at: new Date().toISOString() });
           await setDoc(doc(db, LEADERBOARD, toggle), { status: nextStatus }, { merge: true });
@@ -2329,6 +2358,14 @@
 
       if (del) {
         const r = runnerCache.find(x => x.id === del);
+        if (r?.isCommunityRunner) {
+          communityStore = communityStore.filter(item => item.id !== del);
+          saveCommunityStore(communityStore);
+          runnerCache = runnerCache.filter(item => item.id !== del);
+          renderAdmin();
+          toast('Data pelari dihapus.');
+          return;
+        }
         try {
           await deleteDoc(doc(db, COLLECTION, del));
           await deleteDoc(doc(db, LEADERBOARD, del));
@@ -2368,9 +2405,18 @@
       btn.disabled = true;
       try {
         if (editId) {
-          await updateDoc(doc(db, COLLECTION, editId), { participant_name: name, name, bib_number: bib, bib, gender, updated_at: new Date().toISOString() });
-          await setDoc(doc(db, LEADERBOARD, editId), { participant_name: name, bib_number: bib, gender }, { merge: true });
-          toast('Data peserta diperbarui.');
+          const target = runnerCache.find(x => x.id === editId);
+          if (target?.isCommunityRunner) {
+            communityStore = communityStore.map(item => item.id === editId ? { ...item, name, bib, gender } : item);
+            saveCommunityStore(communityStore);
+            runnerCache = runnerCache.map(item => item.id === editId ? { ...item, name, bib, gender } : item);
+            renderAdmin();
+            toast('Data peserta diperbarui.');
+          } else {
+            await updateDoc(doc(db, COLLECTION, editId), { participant_name: name, name, bib_number: bib, bib, gender, updated_at: new Date().toISOString() });
+            await setDoc(doc(db, LEADERBOARD, editId), { participant_name: name, bib_number: bib, gender }, { merge: true });
+            toast('Data peserta diperbarui.');
+          }
         } else {
           if (password.length < 6) throw new Error('Password awal minimal 6 karakter.');
           const ref = doc(db, COLLECTION, id);
@@ -2453,10 +2499,9 @@
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
-      toast('Data peserta dari Firestore berhasil diekspor.');
+      toast('Data peserta berhasil diekspor.');
     };
 
-    // Parser CSV mendukung koma, tanda kutip, dan baris baru di dalam sel.
     function parseCsv(text) {
       const rows = [];
       let row = [], cell = '', quoted = false;
@@ -2547,7 +2592,6 @@
         } catch (e) { console.warn('Leaderboard sync:', e); }
         await signOut(secondaryAuth);
       } catch (err) {
-        // Jika Firestore gagal setelah Auth dibuat, beri pesan spesifik; akun Auth perlu dibersihkan admin.
         if (uid) throw new Error(`Akun Auth untuk ${id} berhasil dibuat (${uid}), tetapi dokumen Firestore gagal: ${friendlyFirebaseError(err)}. Periksa Rules lalu bersihkan akun Auth yatim sebelum mengulang.`);
         throw new Error(friendlyFirebaseError(err));
       } finally {
