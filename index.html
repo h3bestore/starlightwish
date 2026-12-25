@@ -639,7 +639,7 @@
             <p class="muted text-xs mt-1">Kelola daftar pelari STARLIGHT WISH (33 pelari cowok &amp; cewek terdaftar).</p>
           </div>
           <div class="flex items-center gap-2">
-            <button id="seedDummyBtn" class="btn btn-wish text-xs">✨ PULIHKAN 33 PELARI</button>
+            <button id="seedDummyBtn" type="button" class="btn btn-wish text-xs">⬇ UNDUH TEMPLATE CSV</button>
             <span class="pill">PENJAGA BINTANG</span>
           </div>
         </div>
@@ -661,6 +661,10 @@
               <button type="button" class="btn btn-ghost text-xs hidden" id="cancelEditBtn">BATAL UBAH</button>
             </div>
           </form>
+          <p class="muted text-xs mt-3">Pembuatan akun baru membutuhkan password minimal 6 karakter. Untuk impor massal, isi kolom <b>password</b> di CSV atau gunakan password default di bawah.</p>
+          <div class="mt-3 max-w-sm">
+            <input id="csvDefaultPassword" class="field" type="password" autocomplete="new-password" placeholder="Password default untuk semua akun (min. 6)" />
+          </div>
         </div>
 
         <div class="glass rounded-3xl p-5 sm:p-7">
@@ -670,9 +674,9 @@
               <p class="muted text-xs mt-1" id="adminCount">0 pelari</p>
             </div>
             <div class="flex gap-2">
-              <button id="importCsvBtn" class="btn btn-ghost text-xs">IMPORT CSV</button>
+              <button id="importCsvBtn" type="button" class="btn btn-ghost text-xs">IMPORT CSV</button>
               <input id="csvFile" type="file" accept=".csv,text/csv" class="hidden" />
-              <button id="exportCsvBtn" class="btn btn-ghost text-xs">EXPORT CSV</button>
+              <button id="exportCsvBtn" type="button" class="btn btn-ghost text-xs">EXPORT CSV</button>
             </div>
           </div>
           <div class="table-wrap mt-4">
@@ -1923,13 +1927,6 @@
         : '<p class="muted text-sm">Belum ada aktivitas tercatat. Yuk mulai langkah pertamamu hari ini!</p>';
     }
 
-    function mergeWithDummy33(firebaseList) {
-      const map = new Map();
-      dummyStore.forEach(d => map.set(d.id, mapRunner(d.id, d)));
-      firebaseList.forEach(f => map.set(f.id, f));
-      return Array.from(map.values());
-    }
-
     function renderLeaderboard() {
       let rows = [...runnerCache].filter(r => r.status.toLowerCase() !== 'nonaktif');
       if (lbFilter === 'F') rows = rows.filter(r => r.gender === 'F');
@@ -1972,7 +1969,7 @@
 
     function attachMemberListeners() {
       stopListeners();
-      runnerCache = mergeWithDummy33([]);
+      runnerCache = [];
       renderLeaderboard();
 
       const ownRef = doc(db, COLLECTION, current.id);
@@ -1986,7 +1983,7 @@
 
       stopAll = onSnapshot(collection(db, LEADERBOARD), snap => {
         const fbRunners = snap.docs.map(x => mapRunner(x.id, x.data()));
-        runnerCache = mergeWithDummy33(fbRunners);
+        runnerCache = fbRunners;
         renderLeaderboard();
       }, err => console.warn('Leaderboard listener:', err));
     }
@@ -2096,106 +2093,59 @@
 
     $('activityForm').addEventListener('submit', async e => {
       e.preventDefault();
-      if (submitting) return;
-
-      const user = auth.currentUser;
-      if (!current || !user) {
-        toast('Sesi login tidak ditemukan. Silakan keluar lalu masuk kembali.', true);
+      if (!current || submitting) return;
+      if (!auth.currentUser) {
+        toast('Sesi login tidak ditemukan. Silakan masuk kembali menggunakan akun dari admin.', true);
         return;
       }
 
-      const rawDist = String($('activityDistance').value || '').trim().replace(',', '.');
+      const rawDist = String($('activityDistance').value || '').replace(',', '.');
       const distance = Number(rawDist);
-      const date = $('activityDate').value;
+      const date = $('activityDate').value || new Date().toISOString().slice(0, 10);
       let link = $('activityLink').value.trim();
 
-      if (!date) {
-        toast('Pilih tanggal lari terlebih dahulu.', true);
-        return;
-      }
-      if (!Number.isFinite(distance) || distance < 0.01 || distance > 100) {
-        toast('Masukkan jarak antara 0.01 hingga 100 KM.', true);
+      if (!Number.isFinite(distance) || distance <= 0 || distance > 100) {
+        toast('Masukkan jarak tempuh yang valid antara 0.01 hingga 100 KM.', true);
         return;
       }
 
-      if (link) {
-        if (!/^https?:\/\//i.test(link)) link = 'https://' + link;
-        try {
-          const parsedLink = new URL(link);
-          if (!['http:', 'https:'].includes(parsedLink.protocol)) throw new Error();
-          link = parsedLink.href;
-        } catch (_) {
-          toast('Tautan bukti lari tidak valid. Gunakan URL https:// yang benar.', true);
-          return;
-        }
+      if (link && !/^https?:\/\//i.test(link)) {
+        link = 'https://' + link;
       }
 
       submitting = true;
-      const saveBtn = $('activitySaveBtn');
-      const oldBtnText = saveBtn.textContent;
-      saveBtn.disabled = true;
-      saveBtn.textContent = 'MENYIMPAN JEJAK...';
+      $('activitySaveBtn').disabled = true;
+      const prevKm = Number(current.km || 0);
 
       try {
-        // Ambil data terbaru dari Firestore agar submit tidak menimpa aktivitas lain
-        // dan pastikan UID dokumen memang milik akun yang sedang login.
-        const runnerRef = doc(db, COLLECTION, current.id);
-        const runnerSnap = await getDoc(runnerRef);
-
-        if (!runnerSnap.exists()) {
-          throw new Error(`Data peserta ${current.id} tidak ditemukan di collection ${COLLECTION}.`);
-        }
-
-        const runnerData = runnerSnap.data();
-        if (!runnerData.uid) {
-          throw new Error('UID peserta pada Firestore masih kosong. Minta admin memperbarui/menautkan akun peserta ini.');
-        }
-        if (runnerData.uid !== user.uid) {
-          throw new Error('UID akun tidak cocok dengan data peserta. Keluar lalu login dengan akun yang benar atau hubungi admin.');
-        }
-
-        const oldActivities = Array.isArray(runnerData.activities) ? runnerData.activities : [];
         const activity = {
-          activity_id: 'SW-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8).toUpperCase(),
+          activity_id: 'SW-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6).toUpperCase(),
           date,
           distance: Number(distance.toFixed(2)),
           link,
           created_at: new Date().toISOString()
         };
-        const nextActivities = [activity, ...oldActivities];
-        const km = Number(nextActivities.reduce((sum, item) => {
-          return sum + (Number(item.distance) || 0);
-        }, 0).toFixed(2));
+        const next = [activity, ...(Array.isArray(current.activities) ? current.activities : [])];
+        const km = Number((next.reduce((s, a) => s + Number(a.distance || 0), 0)).toFixed(2));
         const remainingKm = Number(Math.max(0, 5 - km).toFixed(2));
         const isFinished = km >= 5;
         const nowIso = new Date().toISOString();
-        const prevKm = Number(runnerData.completedKm ?? runnerData.approved_distance ?? 0) || 0;
+        const completedAt = isFinished ? (current.completedAt || nowIso) : '';
 
-        // Hanya ubah field yang diizinkan pada Firestore Rules STARLIGHT WISH.
-        // Jangan kirim completed_at/uid/profil dari sisi peserta.
-        await updateDoc(runnerRef, {
-          activities: nextActivities,
+        await setDoc(doc(db, COLLECTION, current.id), {
+          activities: next,
           completedKm: km,
           remainingKm,
           isFinished,
           completion_status: isFinished ? 'FINISHED' : 'IN_PROGRESS',
+          ...(isFinished ? { completed_at: completedAt } : {}),
           updated_at: nowIso
-        });
+        }, { merge: true });
 
-        // Perbarui UI segera setelah dokumen utama berhasil tersimpan.
-        current.activities = nextActivities;
-        current.km = km;
-        current.completedAt = isFinished ? (runnerData.completed_at || nowIso) : '';
-        renderMember();
-        closeModal();
-        $('activityForm').reset();
-        toast('Jejak langkahmu berhasil disimpan! Progress telah diperbarui ✨');
-
-        // Sinkronisasi leaderboard bersifat tambahan; kegagalannya tidak membatalkan submit utama.
         try {
           await setDoc(doc(db, LEADERBOARD, current.id), {
             participant_id: current.id,
-            uid: user.uid,
+            uid: auth.currentUser.uid,
             participant_name: current.name,
             bib_number: current.bib,
             gender: current.gender || 'F',
@@ -2204,25 +2154,29 @@
             updated_at: nowIso
           }, { merge: true });
         } catch (lbErr) {
-          console.warn('Leaderboard sync tidak diizinkan/tertunda:', lbErr);
+          console.warn('Leaderboard sync warning:', lbErr);
         }
+
+        current.activities = next;
+        current.km = km;
+        if (isFinished && !current.completedAt) {
+          current.completedAt = completedAt;
+        }
+        renderMember();
+        closeModal();
+        toast('Jejak langkahmu berhasil diukir! Bintangmu semakin terang ✨');
 
         if (prevKm < 5 && km >= 5) {
           setTimeout(() => showCongratsModal(current), 450);
         }
       } catch (err) {
-        console.error('STARLIGHT activity submit error:', err);
-        let msg = err?.message || 'Terjadi kesalahan saat menyimpan.';
-        if (err?.code === 'permission-denied') {
-          msg = 'Firestore menolak update. Pastikan Rules mengizinkan peserta mengubah activities, completedKm, remainingKm, isFinished, completion_status, dan updated_at pada dokumen miliknya, serta field uid dokumen sama dengan UID akun login.';
-        } else if (err?.code === 'not-found') {
-          msg = 'Dokumen peserta tidak ditemukan. Periksa ID dokumen pada starlight_runners.';
-        }
+        const msg = err?.code === 'permission-denied'
+          ? 'Izin penyimpanan Firestore ditolak (Missing or insufficient permissions). Pastikan aturan Firestore & UID akun sudah sesuai.'
+          : (err?.message || 'Terjadi kesalahan');
         toast('Gagal menyimpan jejak lari: ' + msg, true);
       } finally {
         submitting = false;
-        saveBtn.disabled = false;
-        saveBtn.textContent = oldBtnText;
+        $('activitySaveBtn').disabled = false;
       }
     });
 
@@ -2286,21 +2240,37 @@
       stopListeners();
       try {
         const snap = await getDocs(collection(db, COLLECTION));
-        const fbRunners = snap.docs.map(x => mapRunner(x.id, x.data()));
-        runnerCache = mergeWithDummy33(fbRunners);
+        runnerCache = snap.docs.map(x => mapRunner(x.id, x.data()));
         renderAdmin();
       } catch (err) {
-        runnerCache = mergeWithDummy33([]);
+        runnerCache = [];
         renderAdmin();
+        const message = err.code === 'permission-denied'
+          ? 'Akses Firestore ditolak. Periksa Firebase Rules: admin@be2virtual.run harus diizinkan mengelola starlight_runners.'
+          : `Gagal memuat database pelari: ${err.message || err}`;
+        toast(message, true);
       }
     }
 
-    $('seedDummyBtn').onclick = () => {
-      dummyStore = JSON.parse(JSON.stringify(DUMMY_33_SPEC));
-      saveDummyStore(dummyStore);
-      loadAdminData();
-      toast('Data konstelasi pelari berhasil dipulihkan! ✨');
-    };
+    function downloadCsvTemplate() {
+      const rows = [
+        ['user_id', 'nama', 'bib', 'gender', 'password'],
+        ['SW-034', 'Nama Pelari Contoh', 'SW-034', 'F', 'GantiPassword123'],
+        ['SW-035', 'Nama Pelari Berikutnya', 'SW-035', 'M', 'GantiPassword123']
+      ];
+      const csv = '\\ufeff' + rows.map(row => row.map(csvCell).join(',')).join('\\r\\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'template_import_starlight_wish.csv';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      toast('Template CSV berhasil diunduh. Ganti data contoh sebelum diimpor.');
+    }
+    $('seedDummyBtn').onclick = downloadCsvTemplate;
 
     function renderAdmin() {
       const cewekCount = runnerCache.filter(r => r.gender === 'F').length;
@@ -2349,13 +2319,6 @@
       if (toggle) {
         const r = runnerCache.find(x => x.id === toggle);
         const nextStatus = r.status.toLowerCase() === 'aktif' ? 'nonaktif' : 'aktif';
-        if (r.isRegisteredPreset) {
-          const idx = dummyStore.findIndex(x => x.id === toggle);
-          if (idx >= 0) { dummyStore[idx].status = nextStatus; saveDummyStore(dummyStore); }
-          toast('Status pelari diperbarui.');
-          await loadAdminData();
-          return;
-        }
         try {
           await updateDoc(doc(db, COLLECTION, toggle), { status: nextStatus, updated_at: new Date().toISOString() });
           await setDoc(doc(db, LEADERBOARD, toggle), { status: nextStatus }, { merge: true });
@@ -2366,13 +2329,6 @@
 
       if (del) {
         const r = runnerCache.find(x => x.id === del);
-        if (r?.isRegisteredPreset) {
-          dummyStore = dummyStore.filter(x => x.id !== del);
-          saveDummyStore(dummyStore);
-          toast('Pelari dihapus dari daftar.');
-          await loadAdminData();
-          return;
-        }
         try {
           await deleteDoc(doc(db, COLLECTION, del));
           await deleteDoc(doc(db, LEADERBOARD, del));
@@ -2401,6 +2357,10 @@
       const editId = $('runnerEditId').value;
       const btn = $('saveRunnerBtn');
 
+      if (!auth.currentUser || auth.currentUser.email?.toLowerCase() !== ADMIN_EMAIL) {
+        return toast('Sesi admin tidak valid. Login kembali sebagai admin@be2virtual.run.', true);
+      }
+      if (!name || !bib) return toast('Nama dan nomor BIB wajib diisi.', true);
       if (!/^[A-Z0-9_-]{2,30}$/.test(id)) {
         return toast('User ID hanya boleh huruf, angka, - atau _ (2–30 karakter).', true);
       }
@@ -2422,8 +2382,10 @@
             try {
               cred = await createUserWithEmailAndPassword(secondaryAuth, emailFor(id), password);
             } catch (authErr) {
-              if (authErr.code !== 'auth/email-already-in-use') throw authErr;
-              cred = await signInWithEmailAndPassword(secondaryAuth, emailFor(id), password);
+              if (authErr.code === 'auth/email-already-in-use') {
+                throw new Error('Akun Authentication untuk User ID ini sudah ada. Periksa dokumen starlight_runners; jika dokumen belum ada, akun Auth yatim harus dipulihkan oleh admin.');
+              }
+              throw authErr;
             }
             await setDoc(ref, {
               participant_id: id,
@@ -2466,7 +2428,7 @@
         resetRunnerForm();
         await loadAdminData();
       } catch (err) {
-        toast(err.message || 'Gagal menyimpan peserta.', true);
+        toast('Gagal menyimpan peserta: ' + friendlyFirebaseError(err), true);
       } finally {
         btn.disabled = false;
       }
@@ -2482,59 +2444,179 @@
         ['user_id', 'nama', 'bib', 'gender', 'tantangan_km', 'jarak_km', 'status'],
         ...runnerCache.map(r => [r.id, r.name, r.bib, r.gender, 5, r.km.toFixed(2), r.status])
       ];
-      const blob = new Blob(['\ufeff' + rows.map(row => row.map(csvCell).join(',')).join('\n')], { type: 'text/csv;charset=utf-8' });
+      const blob = new Blob(['\ufeff' + rows.map(row => row.map(csvCell).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'starlight_wish_33_peserta.csv';
+      a.href = url;
+      a.download = 'starlight_wish_peserta.csv';
+      document.body.appendChild(a);
       a.click();
-      URL.revokeObjectURL(a.href);
+      a.remove();
+      URL.revokeObjectURL(url);
+      toast('Data peserta dari Firestore berhasil diekspor.');
     };
+
+    // Parser CSV mendukung koma, tanda kutip, dan baris baru di dalam sel.
+    function parseCsv(text) {
+      const rows = [];
+      let row = [], cell = '', quoted = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        if (quoted) {
+          if (ch === '"' && text[i + 1] === '"') { cell += '"'; i++; }
+          else if (ch === '"') quoted = false;
+          else cell += ch;
+        } else if (ch === '"') quoted = true;
+        else if (ch === ',') { row.push(cell.trim()); cell = ''; }
+        else if (ch === '\n') { row.push(cell.trim()); rows.push(row); row = []; cell = ''; }
+        else if (ch !== '\r') cell += ch;
+      }
+      if (quoted) throw new Error('Format CSV tidak valid: tanda kutip tidak berpasangan.');
+      if (cell.length || row.length) { row.push(cell.trim()); rows.push(row); }
+      return rows.filter(r => r.some(v => String(v).trim() !== ''));
+    }
+
+    function normalizeGender(v) {
+      const g = String(v || 'F').trim().toUpperCase();
+      if (['F', 'FEMALE', 'CEWEK', 'PEREMPUAN', 'WANITA'].includes(g)) return 'F';
+      if (['M', 'MALE', 'COWOK', 'LAKI-LAKI', 'PRIA'].includes(g)) return 'M';
+      throw new Error(`Gender "${v}" tidak dikenali. Gunakan F atau M.`);
+    }
+
+    function friendlyFirebaseError(err) {
+      const code = err?.code || '';
+      if (code === 'auth/weak-password') return 'Password minimal 6 karakter.';
+      if (code === 'auth/email-already-in-use') return 'Email akun sudah digunakan. Jika akun ini pernah dibuat, jangan buat ulang; periksa dokumen Firestore-nya.';
+      if (code === 'auth/invalid-email') return 'Format User ID menghasilkan email yang tidak valid.';
+      if (code === 'auth/operation-not-allowed') return 'Metode Email/Password belum diaktifkan di Firebase Authentication.';
+      if (code === 'auth/too-many-requests') return 'Firebase membatasi percobaan sementara. Tunggu beberapa saat lalu coba lagi.';
+      if (code === 'permission-denied' || code === 'firestore/permission-denied') return 'Firestore menolak penulisan. Periksa Rules untuk admin@be2virtual.run pada collection starlight_runners dan starlight_leaderboard.';
+      return err?.message || String(err);
+    }
+
+    async function createRunnerAccount({ id, name, bib, gender, password }) {
+      const ref = doc(db, COLLECTION, id);
+      const existing = await getDoc(ref);
+      if (existing.exists()) {
+        const old = existing.data();
+        await updateDoc(ref, {
+          participant_name: name, name,
+          bib_number: bib, bib, gender,
+          updated_at: new Date().toISOString()
+        });
+        try {
+          await setDoc(doc(db, LEADERBOARD, id), {
+            participant_id: id, uid: old.uid || '',
+            participant_name: name, bib_number: bib, gender,
+            completedKm: Number(old.completedKm || old.approved_distance || 0),
+            status: old.status || 'aktif',
+            updated_at: new Date().toISOString()
+          }, { merge: true });
+        } catch (e) { console.warn('Leaderboard sync:', e); }
+        return 'updated';
+      }
+
+      if (!password || password.length < 6) throw new Error('Password akun baru wajib minimal 6 karakter.');
+      const secondaryApp = initializeApp(firebaseConfig, 'starlight-bulk-' + crypto.randomUUID());
+      let uid = '';
+      let email = '';
+      try {
+        const secondaryAuth = getAuth(secondaryApp);
+        const cred = await createUserWithEmailAndPassword(secondaryAuth, emailFor(id), password);
+        uid = cred.user.uid;
+        email = cred.user.email;
+        await setDoc(ref, {
+          participant_id: id, uid, email,
+          participant_name: name, name,
+          bib_number: bib, bib, gender,
+          challenge_type: 5, target_distance: 5,
+          completedKm: 0, approved_distance: 0, finishDistance: 0,
+          remainingKm: 5, isFinished: false,
+          completion_status: 'IN_PROGRESS', status: 'aktif',
+          activities: [],
+          created_at: serverTimestamp(),
+          updated_at: new Date().toISOString()
+        });
+        try {
+          await setDoc(doc(db, LEADERBOARD, id), {
+            participant_id: id, uid,
+            participant_name: name, bib_number: bib, gender,
+            completedKm: 0, status: 'aktif',
+            updated_at: new Date().toISOString()
+          }, { merge: true });
+        } catch (e) { console.warn('Leaderboard sync:', e); }
+        await signOut(secondaryAuth);
+      } catch (err) {
+        // Jika Firestore gagal setelah Auth dibuat, beri pesan spesifik; akun Auth perlu dibersihkan admin.
+        if (uid) throw new Error(`Akun Auth untuk ${id} berhasil dibuat (${uid}), tetapi dokumen Firestore gagal: ${friendlyFirebaseError(err)}. Periksa Rules lalu bersihkan akun Auth yatim sebelum mengulang.`);
+        throw new Error(friendlyFirebaseError(err));
+      } finally {
+        await deleteApp(secondaryApp);
+      }
+      return 'created';
+    }
 
     $('importCsvBtn').onclick = () => $('csvFile').click();
     $('csvFile').addEventListener('change', async e => {
       const file = e.target.files?.[0];
       if (!file) return;
+      const btn = $('importCsvBtn');
+      btn.disabled = true;
+      btn.textContent = 'MEMPROSES CSV...';
       try {
-        const lines = (await file.text()).split(/\r?\n/).filter(x => x.trim());
-        if (lines.length < 2) throw new Error('CSV tidak berisi data.');
-        const parse = line => {
-          const out = []; let v = '', q = false;
-          for (let i = 0; i < line.length; i++) {
-            const c = line[i];
-            if (c === '"' && q && line[i + 1] === '"') { v += '"'; i++; }
-            else if (c === '"') q = !q;
-            else if (c === ',' && !q) { out.push(v.trim()); v = ''; }
-            else v += c;
-          }
-          out.push(v.trim());
-          return out;
-        };
-        const h = parse(lines[0]).map(x => x.toLowerCase());
-        const ix = (...keys) => h.findIndex(x => keys.includes(x));
-        let count = 0;
-        for (let i = 1; i < lines.length; i++) {
-          const c = parse(lines[i]);
-          const id = (c[ix('user_id', 'userid', 'id')] || '').toUpperCase();
-          const name = c[ix('nama', 'name', 'participant_name')] || '';
-          const bib = (c[ix('bib', 'bib_number', 'nomor_bib')] || id).toUpperCase();
-          const gender = (c[ix('gender', 'jenis_kelamin')] || 'F').toUpperCase() === 'M' ? 'M' : 'F';
-          if (!id || !name) continue;
-          const idx = dummyStore.findIndex(r => r.id === id);
-          if (idx >= 0) {
-            dummyStore[idx].name = name;
-            dummyStore[idx].bib = bib;
-            dummyStore[idx].gender = gender;
-          } else {
-            dummyStore.push({ id, name, bib, gender, km: 0, status: 'aktif', isRegisteredPreset: true, activities: [] });
-          }
-          count++;
+        if (!auth.currentUser || auth.currentUser.email?.toLowerCase() !== ADMIN_EMAIL) {
+          throw new Error('Sesi admin tidak valid. Keluar lalu login kembali sebagai admin@be2virtual.run.');
         }
-        saveDummyStore(dummyStore);
+        const rows = parseCsv((await file.text()).replace(/^\ufeff/, ''));
+        if (rows.length < 2) throw new Error('CSV harus memiliki header dan minimal satu baris data.');
+        const headers = rows[0].map(v => v.trim().toLowerCase().replace(/[\s-]+/g, '_'));
+        const col = (...names) => headers.findIndex(h => names.includes(h));
+        const iId = col('user_id', 'userid', 'id', 'participant_id');
+        const iName = col('nama', 'name', 'participant_name');
+        const iBib = col('bib', 'bib_number', 'nomor_bib');
+        const iGender = col('gender', 'jenis_kelamin');
+        const iPassword = col('password', 'kata_sandi', 'kata_sandi_awal');
+        if (iId < 0 || iName < 0) throw new Error('Header wajib: user_id dan nama. Unduh template CSV untuk format yang benar.');
+        const defaultPassword = $('csvDefaultPassword').value;
+        const seen = new Set();
+        const failures = [];
+        let created = 0, updated = 0, skipped = 0;
+        const dataRows = rows.slice(1);
+        for (let n = 0; n < dataRows.length; n++) {
+          const c = dataRows[n];
+          const lineNo = n + 2;
+          try {
+            const id = String(c[iId] || '').trim().toUpperCase();
+            const name = String(c[iName] || '').trim();
+            const bib = String((iBib >= 0 ? c[iBib] : '') || id).trim().toUpperCase();
+            const gender = normalizeGender(iGender >= 0 ? c[iGender] : 'F');
+            const password = String((iPassword >= 0 ? c[iPassword] : '') || defaultPassword || '').trim();
+            if (!id || !name || !bib) throw new Error('User ID, nama, dan BIB wajib diisi.');
+            if (!/^[A-Z0-9_-]{2,30}$/.test(id)) throw new Error('User ID hanya boleh huruf, angka, - atau _ (2–30 karakter).');
+            if (seen.has(id)) throw new Error('User ID duplikat di dalam file CSV.');
+            seen.add(id);
+            const result = await createRunnerAccount({ id, name, bib, gender, password });
+            if (result === 'created') created++;
+            else if (result === 'updated') updated++;
+          } catch (err) {
+            skipped++;
+            failures.push(`Baris ${lineNo}: ${friendlyFirebaseError(err)}`);
+          }
+        }
         await loadAdminData();
-        toast(`${count} baris CSV diproses.`);
+        const summary = `Import selesai: ${created} akun baru, ${updated} data diperbarui, ${skipped} gagal.`;
+        toast(summary, skipped > 0);
+        if (failures.length) {
+          console.error('Detail kegagalan import CSV:\n' + failures.join('\n'));
+          alert(summary + '\n\nDetail:\n' + failures.slice(0, 15).join('\n') +
+            (failures.length > 15 ? `\n...dan ${failures.length - 15} baris gagal lainnya. Detail lengkap ada di Console browser.` : ''));
+        }
+        $('csvDefaultPassword').value = '';
       } catch (err) {
-        toast('Import gagal: ' + err.message, true);
+        toast('Import gagal: ' + friendlyFirebaseError(err), true);
       } finally {
+        btn.disabled = false;
+        btn.textContent = 'IMPORT CSV';
         $('csvFile').value = '';
       }
     });
